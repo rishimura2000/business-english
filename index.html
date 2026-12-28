@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com">
+<meta name="referrer" content="no-referrer">
+<title>Business English App</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg hidden>
+  <symbol id="phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></symbol>
+  <symbol id="i-way" viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-receive" viewBox="0 0 24 24"><path d="M19 5 9 15M9 8v7h7"/></symbol>
+  <symbol id="i-dial" viewBox="0 0 24 24"><path d="M5 19 15 9M8 9h7v7"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c0-3.6 3.3-6 7.5-6s7.5 2.4 7.5 6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4Z"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.2 2.7c-.8.4-1.2 1-1.2 1.9M12 17v.1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4ZM12 10v4.5M12 17v.1"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M4 6h16v14H4ZM4 10.5h16M8 3.5V7M16 3.5V7M8 15h3"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7ZM4 7l8 4 8-4M12 11v10"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8.5 8.5-8 8L4 12ZM8.2 8.2v.1"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3.5h14v17H5ZM8.5 8h7M8.5 12h7M8.5 16h4"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><path d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5M16 5a3.3 3.3 0 0 1 0 6.3M18 14.8c2.2.8 3.5 2.7 3.5 5.2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 14 10l6.5 2-6.5 2-2 6.5-2-6.5L3.5 12 10 10Z"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 17a8.5 8.5 0 1 1 16 0M12 15l4-5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 7.5V12l3 2"/></symbol>
+  <symbol id="i-length" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h9"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 12v.1"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2 1-3.5 2-4.5.3 1.5 1 2.3 2 2.5C10 9 10.500 5.500 12 3Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.500 19.500 7"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3.5a3 3 0 0 0-3 3V12a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3ZM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+</svg>
+
+<header id="top" class="top">
+  <strong>Business English</strong>
+  <nav aria-label="画面の切り替え">
+    <button id="toHome">ホーム</button>
+    <button id="toReview">復習<span id="reviewCount" class="count"></span></button>
+    <button id="toTrends">サマリー</button>
+    <button id="toSettings">設定</button>
+  </nav>
+</header>
+
+<main id="home" class="page wide">
+  <h1 class="unseen">電話と会議の練習</h1>
+  <aside id="level" class="level" aria-label="今のレベル"></aside>
+  <div>
+    <section id="pep" class="pep"></section>
+    <section id="goals" class="goals" aria-label="目標" hidden></section>
+    <div id="mode" class="segments mode" role="group" aria-label="練習するもの"></div>
+    <div id="freeCall" class="tiles"></div>
+    <h2 id="workTitle" class="eyebrow next"></h2>
+    <div id="workCalls" class="tiles"></div>
+    <p id="workState" class="work-state" role="status" hidden></p>
+    <details id="workWhy" class="small" hidden><summary>くわしい理由</summary><p id="workError" class="note"></p></details>
+    <button id="workAction" class="link" hidden></button>
+    <h2 id="basicTitle" class="eyebrow next"></h2>
+    <div id="scenarios" class="tiles"></div>
+  </div>
+</main>
+
+<main id="brief" class="page" hidden>
+  <p id="briefNumber" class="soft"></p>
+  <h1 id="briefTitle"></h1>
+  <div id="direction" class="segments" role="radiogroup"></div>
+  <div class="cast">
+    <div><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg><small>あなた</small><p id="castMe"></p></div>
+    <span id="castWay" class="way" aria-hidden="true"></span>
+    <div><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg><small>相手</small><p id="castPartner"></p></div>
+  </div>
+  <dl class="facts">
+    <dt>状況</dt><dd id="situation"></dd>
+    <dt>目的</dt><dd id="aim" class="aim"></dd>
+  </dl>
+  <section id="agendaBox" class="agenda-box"><h2><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>議題</h2><ol id="briefAgenda" class="steps"></ol></section>
+  <section id="topicBox">
+    <h2><label for="topic">話したいこと</label></h2>
+    <textarea id="topic" rows="2" maxlength="200" placeholder="日本語でも英語でも書けます。空のままでも始められます。"></textarea>
+    <div id="topicIdeas" class="ideas"></div>
+  </section>
+  <details class="fold targets"><summary><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>今回のターゲット<span id="targetCount" class="now"></span></summary><ol id="targets"></ol></details>
+  <details class="fold facts-fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>やること<span id="stepCount" class="now"></span></summary><ol id="steps" class="steps"></ol></details>
+  <details id="askedBox" class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-question"/></svg>聞かれる質問<span id="askedCount" class="now"></span></summary><ul id="asked"></ul></details>
+  <details class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg><span id="mannerTitle"></span><span id="manner" class="now"></span></summary><div>
+    <h2 id="paceTitle">相手の話し方</h2>
+    <div class="segments" role="radiogroup" aria-labelledby="paceTitle">
+      <label><input type="radio" name="pace" value="easy"><span>ゆっくり</span></label>
+      <label><input type="radio" name="pace" value="normal" checked><span>ふつう</span></label>
+      <label><input type="radio" name="pace" value="hard"><span>早口で手ごわい</span></label>
+    </div>
+    <div id="lengthBox">
+    <h2 id="lengthTitle">会議の長さ</h2>
+    <div class="segments" role="radiogroup" aria-labelledby="lengthTitle">
+      <label><input type="radio" name="length" value="5" checked><span>5分</span></label>
+      <label><input type="radio" name="length" value="8"><span>8分</span></label>
+    </div>
+    </div>
+    <h2 id="accentTitle">相手のなまり</h2>
+    <div class="choices" role="radiogroup" aria-labelledby="accentTitle">
+      <label><input type="radio" name="accent" value="standard" checked><span>標準</span></label>
+      <label><input type="radio" name="accent" value="india"><span>インド</span></label>
+      <label><input type="radio" name="accent" value="singapore"><span>シンガポール</span></label>
+      <label><input type="radio" name="accent" value="nigeria"><span>ナイジェリア</span></label>
+      <label><input type="radio" name="accent" value="britain"><span>イギリス</span></label>
+      <label><input type="radio" name="accent" value="australia"><span>オーストラリア</span></label>
+      <label><input type="radio" name="accent" value="random"><span>おまかせ</span></label>
+    </div>
+    <h2 id="placeTitle">まわりの音</h2>
+    <div id="places" class="choices" role="radiogroup" aria-labelledby="placeTitle"></div>
+  </div></details>
+  <div class="start">
+    <p id="startError" class="error" role="alert" hidden></p>
+    <button id="begin" class="primary"></button>
+    <button class="secondary to-home">ホームに戻る</button>
+    <p class="note center">イヤホンを使うと、会話が途切れにくくなります。</p>
+  </div>
+</main>
+
+<main id="review" class="page review" hidden>
+  <div>
+    <h1>復習</h1>
+    <p id="reviewLead" class="soft"></p>
+    <section id="deck" aria-live="polite" hidden></section>
+    <details id="reviewAll" hidden><summary>一覧で見る</summary><div id="reviewList"></div></details>
+  </div>
+  <aside id="trend" aria-label="よくある間違い" hidden></aside>
+  <div class="ending"><button class="secondary to-home">ホームに戻る</button></div>
+</main>
+
+<main id="quick" class="page" hidden>
+  <h1>1分練習</h1>
+  <p class="soft">3つのフレーズを、声に出すだけ。</p>
+  <section id="quickCard" aria-live="polite"></section>
+  <div class="ending"><button class="secondary to-home">ホームに戻る</button></div>
+</main>
+
+<main id="trends" class="page review summary-page" hidden>
+  <div>
+    <h1>サマリー</h1>
+    <div class="folds">
+      <details class="fold" open><summary><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>取り組み<span id="effortNow" class="now"></span></summary><div id="effort"></div></details>
+      <details class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-length"/></svg>伸ばしたい文の組み立て方<span id="shapesNow" class="now"></span></summary><div id="shapes"></div></details>
+      <details class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>よく使う単語・フレーズ<span id="wordsNow" class="now"></span></summary><div id="wordsUsed"></div></details>
+    </div>
+  </div>
+  <aside class="advice" aria-labelledby="adviceTitle">
+    <h2 id="adviceTitle"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>さらに伸ばすには</h2>
+    <div id="advice"></div>
+  </aside>
+  <div class="ending"><button class="secondary to-home">ホームに戻る</button></div>
+</main>
+
+<main id="call" class="call" hidden>
+  <div class="who">
+    <p id="callState" role="status"></p>
+    <h1 id="callName"></h1>
+    <p class="timer" hidden>0:00</p>
+  </div>
+  <div id="avatar" class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.4-8 5.4V21h16v-1.6c0-3-3.6-5.4-8-5.4Z"/></svg></div>
+  <p class="captions" aria-live="off" hidden></p>
+  <div class="memo" hidden><p>目的：<span class="memo-goal"></span></p><ul class="memo-notes"></ul>
+    <p class="memo-title">今回のターゲット</p><ul class="memo-targets"></ul></div>
+  <div id="ringing" class="buttons two" hidden>
+    <button id="decline" class="round red"><span><svg class="down" aria-hidden="true"><use href="#phone"/></svg></span>拒否</button>
+    <button id="answer" class="round green"><span><svg aria-hidden="true"><use href="#phone"/></svg></span>応答</button>
+  </div>
+  <div id="talking" class="talking" hidden>
+    <div id="tools" class="buttons">
+      <button data-do="mute" class="pill" aria-pressed="false">ミュート</button>
+      <button data-do="hold" class="pill" aria-pressed="false">保留</button>
+      <button data-do="captions" class="pill" aria-pressed="false">字幕</button>
+      <button data-do="memo" class="pill" aria-pressed="false">メモ</button>
+    </div>
+    <button data-do="leave" class="round red"><span><svg class="down" aria-hidden="true"><use href="#phone"/></svg></span>電話を切る</button>
+  </div>
+</main>
+
+<main id="room" class="room" hidden>
+  <header class="room-head">
+    <div><h1 id="roomTitle"></h1><p id="roomState" role="status"></p></div>
+    <p class="timer" aria-label="残り時間"></p>
+  </header>
+  <div class="room-body">
+    <div class="stage">
+      <div id="partnerTile" class="seat"><span id="partnerFace" class="face" aria-hidden="true"></span><p><b id="partnerName"></b><small id="partnerRole"></small></p></div>
+      <div id="myTile" class="seat mine"><span class="face" aria-hidden="true"><svg class="icon"><use href="#i-person"/></svg></span><p><b>あなた</b><small id="myState"></small></p></div>
+      <p class="captions" aria-live="off" hidden></p>
+    </div>
+    <aside class="memo">
+      <h2>議題</h2><ol id="agenda" class="agenda"></ol>
+      <h2>目的</h2><p class="memo-goal"></p>
+      <h2>手元のメモ</h2><ul class="memo-notes"></ul>
+      <h2>使いたいフレーズ</h2><ul class="memo-targets"></ul>
+    </aside>
+  </div>
+  <div class="dock">
+    <button data-do="mute" class="pill" aria-pressed="false">ミュート</button>
+    <button data-do="captions" class="pill" aria-pressed="false">字幕</button>
+    <button data-do="memo" class="pill" aria-pressed="true">議題・メモ</button>
+    <button data-do="leave" class="pill leave">退出する</button>
+  </div>
+</main>
+
+<main id="result" class="page" hidden>
+  <p id="ended" class="soft"></p>
+  <h1 id="resultTitle"></h1>
+  <div id="grading" class="notice"><p id="gradingText" role="status"></p><button id="retry" class="link" hidden>AI にもう一度採点してもらう</button></div>
+  <div id="feedback" hidden></div>
+  <details id="record" open>
+    <summary id="recordTitle"></summary>
+    <div>
+      <p id="legend" class="note"><mark class="bad">間違い</mark>　<mark class="could">改善できるところ</mark></p>
+      <div id="log" class="log"></div>
+      <p class="note">あなたの発言は、音声認識の結果です。</p>
+    </div>
+  </details>
+  <div class="ending">
+    <button class="primary to-home">ホームに戻る</button>
+    <button id="again" class="secondary">もう一度練習する</button>
+  </div>
+</main>
+
+<main id="settings" class="page" hidden>
+  <h1>設定</h1>
+  <p id="settingsLead" class="soft"></p>
+  <form id="settingsForm">
+    <section id="goalSettings">
+      <h2>目標</h2>
+      <label for="dream">なりたい姿</label>
+      <input id="dream" type="text" maxlength="60" autocomplete="off" placeholder="例：海外の相手と、電話や会議で自分の意見を言える">
+      <div class="goal-grid">
+        <div><label for="goalLevel">目指すレベル</label><select id="goalLevel"></select></div>
+        <div><label for="goalScore">達成度（平均）</label><select id="goalScore"><option value="0">決めない</option><option value="60">60点</option><option value="70">70点（合格点）</option><option value="80">80点</option><option value="90">90点</option></select></div>
+        <div><label for="goal">練習する日</label><select id="goal"><option value="1">週1日</option><option value="2">週2日</option><option value="3">週3日</option><option value="4">週4日</option><option value="5">週5日</option><option value="7">毎日</option></select></div>
+        <div><label for="until">いつまでに</label><input id="until" type="date"></div>
+      </div>
+      <p class="note">目標は、このブラウザの中だけに残ります。</p>
+    </section>
+    <section>
+      <h2>あなたの仕事</h2>
+      <p class="note">仕事に合う電話と会議の場面を、AI が作ります。</p>
+      <label for="job">仕事の内容</label>
+      <textarea id="job" rows="4" maxlength="800" placeholder="例：産業用ポンプの海外営業。東南アジアの販売代理店を担当し、見積もりと納期の調整をしている。"></textarea>
+      <label for="products">扱っている商品・サービス</label>
+      <textarea id="products" rows="2" maxlength="600" placeholder="例：排水用ポンプ、交換部品、年1回の点検サービス"></textarea>
+      <label for="clients">主なお客様・取引先</label>
+      <textarea id="clients" rows="2" maxlength="400" placeholder="例：海外の代理店、工場の購買担当者、輸送会社"></textarea>
+      <label for="topics">実際によく聞かれる質問・困りごと（1行に1つ）</label>
+      <textarea id="topics" rows="6" maxlength="1500" placeholder="例：&#10;50台だと納期はどれくらい？&#10;海水でも使える？&#10;届いた部品の大きさが合わない"></textarea>
+      <p class="note">書いた質問は、練習の相手が実際に聞いてきます。</p>
+      <div id="understanding" class="understanding" hidden></div>
+      <label for="company">練習で使う会社名（架空の名前）</label>
+      <input id="company" type="text" maxlength="60" autocomplete="off" placeholder="Aoba Training">
+      <p class="caution"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>実在の会社名、人の名前、機密は書かないでください。</p>
+      <details><summary>理由</summary><p class="note">書いた内容と話した内容は Google へ送ります。無料枠では、製品の改善に使われます。</p></details>
+    </section>
+    <section id="remindSettings">
+      <h2>リマインド</h2>
+      <label for="time">時刻</label>
+      <input id="time" type="time" required>
+      <label class="check"><input id="weekdays" type="checkbox"> 平日だけ知らせる</label>
+      <button id="toCalendar" type="button" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>カレンダーに入れる</button>
+      <p class="note">ブラウザを閉じていても届きます。ファイルを開いて、カレンダーに追加してください。</p>
+      <label class="check"><input id="notify" type="checkbox"> この画面を開いている間も、通知で知らせる</label>
+      <p id="notifyState" class="note" role="status"></p>
+    </section>
+    <section>
+      <h2>Gemini の APIキー</h2>
+      <p class="note"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio でキーを作る</a></p>
+      <label for="key" class="unseen">APIキー</label>
+      <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="ここに貼り付ける">
+      <label class="check"><input id="remember" type="checkbox"> このブラウザに保存する</label>
+    </section>
+    <button class="primary">保存する</button>
+  </form>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
