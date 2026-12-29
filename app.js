@@ -17,6 +17,7 @@ import * as noise from "./noise.js";
 import { Flow } from "./fluency.js";
 import { canListen, listen, stopListening } from "./speech.js";
 import { say, stopSaying, prepare } from "./reader.js";
+import { playDone, playNotYet } from "./sounds.js";
 
 const $ = id => document.getElementById(id);
 let chosen = null; // 始める前の画面で選んでいる練習
@@ -35,10 +36,10 @@ const isFree = scenario => scenario === modeOf(scenario).free;
 function show(id) {
   stopListening();
   stopSaying();
-  for (const page of ["home", "brief", "review", "quick", "drill", "trends", "settings", "call", "room", "judging", "result"]) $(page).hidden = page !== id;
+  for (const page of ["home", "brief", "review", "quick", "trends", "settings", "call", "room", "judging", "result"]) $(page).hidden = page !== id;
   $("top").hidden = id === "call" || id === "room" || id === "judging";
   for (const [button, page] of [["toHome", "home"], ["toReview", "review"], ["toTrends", "trends"], ["toSettings", "settings"]]) {
-    if (page === id || page === "trends" && id === "drill") $(button).setAttribute("aria-current", "page"); else $(button).removeAttribute("aria-current");
+    if (page === id) $(button).setAttribute("aria-current", "page"); else $(button).removeAttribute("aria-current");
   }
   scrollTo(0, 0);
 }
@@ -554,6 +555,7 @@ function review(c) {
   $("resultTitle").textContent = c.scenario.title;
   $("ended").textContent = `${c.mode.ended[c.scenario.partnerLeads ? 0 : 1]}　${clock(c.seconds)}　${c.setting.label}　${c.why}`;
   $("recordTitle").textContent = c.mode.record;
+  $("record").open = false;   // 前の練習で開いていても、最初は閉じておく
   $("feedback").hidden = true;
   drawLog(c, []);
   judge(c);
@@ -792,6 +794,7 @@ function drawCard() {
   said.append(markSaid(remark));
   better.append(markBetter(remark));
   const next = isDone => {
+    if (isDone) playDone(); else playNotYet();
     growth.answer(remark, isDone);
     deck.shift();
     if (!isDone) deck.push(remark);
@@ -820,56 +823,100 @@ const view = { unit: "week", back: 0 };
 const advising = { since: 0, error: "" };
 function drawTrends() { view.back = 0; drawEffort(); drawHabits(); drawLanguage(); drawAdvice(); }
 
-/** よくある間違いの順位と、種類ごとの練習への入口。 */
+/** よくある間違いの順位と、種類ごとの克服のしかた・練習。一番多いものだけ、開いておく。 */
 function drawHabits() {
   const { calls, habits: list, total } = growth.analysis(), [worst] = list;
   $("habitsNow").textContent = worst ? `一番多いのは「${worst.title}」` : "";
   $("habits").replaceChildren(...(worst ? [el("p", `最近${calls}回の練習、${total}か所`, "note"), ...list.slice(0, 5).map((h, i) => {
-    const row = el("div", "", "habit"), go = button("練習する", "link", () => startDrill(h));
-    go.setAttribute("aria-label", `${h.title}を練習する`);
-    row.append(el("i", String(i + 1)), el("b", h.title), el("span", `${h.count}回`), go, bar(h.count / worst.count * 100));
-    return row;
+    const d = el("details", "", "fix"), row = el("summary", "", "habit");
+    row.append(el("i", String(i + 1)), el("b", h.title), el("span", `${h.count}回`), bar(h.count / worst.count * 100));
+    d.open = !i;
+    d.append(row, overcome(h));
+    return d;
   })] : [el("p", calls ? "まだ、間違いの記録はありません。" : "電話か会議の練習をすると、ここに出ます。", "soft")]));
 }
 
-// ---- よくある間違いの練習 ----
-/** 自分の間違い（新しいものから3つまで）のあとに、同じ種類の例題を出す。 */
-function startDrill(habit) {
-  const { tip, list } = drill(habit.title), mine = [...new Map(habit.list.filter(r => !r.part).toReversed().map(r => [r.better.toLowerCase(), r])).values()].slice(0, 3);
-  $("drillTitle").textContent = habit.title;
-  $("drillTip").textContent = tip || habit.tip;
-  drawDrill(habit, [...mine, ...list], 0, 0);
-  show("drill");
+/** 1つの間違いの、克服のしかた（コツ → 話す前に → 次の練習で）と、自分の例と、練習。 */
+function overcome(habit) {
+  const { tip, steps, list } = drill(habit.title), body = el("div", "", "fix-body"), how = el("ol", "", "how"), box = el("div", "", "drill");
+  // 自分の間違いは、新しいものから。同じ文は1回だけ出す。
+  const mine = [...new Map(habit.list.filter(r => !r.part).toReversed().map(r => [r.better.toLowerCase(), r])).values()];
+  how.append(...["コツ", "話す前に", "次の練習で"].map((title, i) => {
+    const li = el("li"), text = [tip || habit.tip, ...steps][i];
+    li.append(el("b", title), el("span", text));
+    return text ? li : "";
+  }).filter(Boolean));
+  body.append(el("h3", "克服のしかた"), how);
+  if (mine.length) {
+    const said = el("p", "", "said"), better = el("p", "", "better");
+    said.append(markSaid(mine[0]));
+    better.append("→ ", markBetter(mine[0]));
+    body.append(el("h3", "あなたの例"), said, better);
+  }
+  // 選ぶ問題は例題から3つ。言い直す問題は、自分の間違いを先にして3つ。
+  const questions = [...list.map(remark => ({ remark, isChoice: true })), ...[...mine, ...list].slice(0, 3).map(remark => ({ remark }))];
+  const begin = () => drawDrill(box, questions, 0, 0, begin);
+  if (questions.length) {
+    const start = button("練習を始める", "primary", begin);
+    start.setAttribute("aria-label", `${habit.title}の練習を始める`);
+    box.append(el("p", `正しい文を選ぶ → 声で言い直す（全${questions.length}問）`, "note"), start);
+    body.append(el("h3", "克服する練習"), box);
+  }
+  return body;
 }
-$("drillBack").onclick = $("toTrends").onclick;
-/** 1問。まず自分で言い直してもらい、そのあとに直した文を見せる。 */
-function drawDrill(habit, list, at, right) {
+/** 練習の1問。サマリーの中で、そのまま進める。 */
+function drawDrill(box, questions, at, right, again) {
   stopListening();
   stopSaying();
   const count = el("p", "", "deck-count"), face = el("div", "", "flash");
-  $("drillCard").replaceChildren(count, face);
-  if (at === list.length) {
+  box.replaceChildren(count, face);
+  box.setAttribute("aria-live", "polite");
+  if (at === questions.length) {
     count.append(el("span", "おつかれさまでした"));
-    face.append(el("p", canListen ? `${list.length}問中 ${right}問、1回で言えました` : `${list.length}問、終わりました`, "sentence"), el("p", $("drillTip").textContent, "why"), button("もう一度練習する", "primary", () => startDrill(habit)));
+    face.append(el("p", `${questions.length}問中 ${right}問、1回でできました`, "sentence"), el("p", "次の電話か会議で、1回使ってみましょう。", "why"), button("もう一度練習する", "secondary", again));
     drawHome();
     return;
   }
-  const remark = list[at], said = el("p", "", "said"), heard = el("div", "", "heard"), ask = el("div"), tools = el("div", "", "pair");
-  count.append(el("span", `${at + 1} / ${list.length} 問`));
+  const { remark, isChoice } = questions[at], next = isRight => {
+    const go = button(at + 1 < questions.length ? "次へ" : "終わる", "primary", () => {
+      drawDrill(box, questions, at + 1, right + isRight, again);
+      box.scrollIntoView({ block: "nearest" });
+      box.querySelector("button")?.focus({ preventScroll: true });
+    });
+    return go;
+  };
+  count.append(el("span", `${at + 1} / ${questions.length} 問　${isChoice ? "選ぶ" : "言い直す"}`));
+  if (remark.scene) face.append(el("p", remark.scene, "scene"));
+  (isChoice ? askChoice : askAgain)(face, remark, next);
+  prepareVoices(questions.slice(at, at + 2).filter(q => !q.isChoice).map(q => q.remark.better));
+}
+/** 正しい文を、2つから選ぶ。 */
+function askChoice(face, remark, next) {
+  const options = el("div", "", "options"), list = Math.random() < 0.5 ? [remark.said, remark.better] : [remark.better, remark.said];
+  options.append(...list.map(text => button(text, "option", () => {
+    const isRight = text === remark.better, better = el("p", "", "sentence"), go = next(isRight);
+    for (const b of options.children) { b.disabled = true; b.classList.add(b.textContent === remark.better ? "right" : "wrong"); }
+    better.append(markBetter(remark));
+    face.append(el("p", isRight ? "◎ 正解です" : "✕ 正しいのは、こちらです", isRight ? "verdict" : "tag bad"), better, go);
+    go.focus({ preventScroll: true });
+  })));
+  face.append(el("p", `「${remark.why}」`, "sentence small"), el("p", "正しい、仕事に合う言い方はどちらですか。", "why"), options);
+}
+/** まず自分で言い直してもらい、そのあとに直した文を見せる。 */
+function askAgain(face, remark, next) {
+  const said = el("p", "", "said"), heard = el("div", "", "heard"), ask = el("div"), tools = el("div", "", "pair");
   said.append(markSaid(remark));
   heard.setAttribute("role", "status");
   const reveal = (...result) => {
-    const better = el("p", "", "sentence"), isRight = result.some(n => n.className === "verdict");
+    const better = el("p", "", "sentence"), go = next(result.some(n => n.className === "verdict"));
     better.append(markBetter(remark));
     growth.practised();
-    ask.replaceChildren(...result, el("p", "✓ 直した文", "tag right"), better, el("p", remark.why, "why"), ...repeatTools(remark),
-      button(at + 1 < list.length ? "次へ" : "終わる", "primary", () => { drawDrill(habit, list, at + 1, right + isRight); $("drillCard").querySelector("button")?.focus(); }));
-    ask.querySelector(".primary").focus({ preventScroll: true });
+    ask.replaceChildren(...result, el("p", "✓ 直した文", "tag right"), better, el("p", remark.why, "why"), ...repeatTools(remark), go);
+    go.focus({ preventScroll: true });
   };
   tools.append(button("答えを見る", "secondary", () => { stopListening(); reveal(); }), ...(canListen ? [speakButton("声で言い直す", "もう一度話す", heard, words => reveal(...checked(remark, words)))] : []));
   ask.append(el("p", remark.isSample ? `「${remark.why}」と伝わるように、言い直してみましょう。` : "正しい英語に、言い直してみましょう。", "why"), tools, heard);
-  face.append(el("p", remark.isSample ? "例題" : "あなたの間違い", `tag ${remark.isSample ? "" : "bad"}`), ...(remark.scene ? [el("p", remark.scene, "scene")] : []), said, ask);
-  prepareVoices(list.slice(at, at + 2).map(r => r.better));
+  face.append(el("p", remark.isSample ? "例題" : "あなたの間違い", `tag ${remark.isSample ? "" : "bad"}`), said, ask);
 }
 
 /** 週・月ごとの取り組み。 */
@@ -913,7 +960,7 @@ function drawLanguage() {
 
 /** 文の組み立て方。まだ使えていない型と、自分の文の組み立て直しを、声に出して練習できるようにする。 */
 function drawShapes({ structures }, source) {
-  const next = structures.filter(g => g.count < 3).slice(0, 3), known = structures.filter(g => g.count), rebuilt = habits.advice()?.structures ?? [];
+  const next = structures.filter(g => g.count < 3).slice(0, 3), rebuilt = habits.advice()?.structures ?? [];
   const model = (name, pattern, side, ...body) => {
     const d = el("div", "", "shape"), head = el("p", "", "shape-head");
     head.append(el("b", name), ...(pattern ? [el("code", pattern)] : []), ...(side ? [el("small", side)] : []));
@@ -924,12 +971,8 @@ function drawShapes({ structures }, source) {
   const box = $("shapes"), parts = [];
   if (rebuilt.length) parts.push(el("h3", "あなたの文を、組み立て直す"), ...rebuilt.map(u => model(u.name ?? "組み立て直し", u.pattern, "", el("p", u.said, "shape-said"), sentence(u.better), ...(u.japanese ? [el("p", u.japanese, "note")] : []), el("p", u.why, "soft"), ...repeatTools({ better: u.better }))));
   if (next.length) parts.push(el("h3", "次に使いたい型"), ...next.map(g => model(g.name, g.pattern, g.count ? `まだ${g.count}回` : "まだ使っていません", el("p", g.when, "soft"), sentence(g.english), el("p", g.japanese, "note"), ...repeatTools({ better: g.english.replace(/[{}]/g, "") }))));
-  if (known.length) {
-    const list = el("ul", "", "notes");
-    list.append(...known.toReversed().map(g => { const li = el("li", g.name); li.append(el("small", `${g.count}回`)); return li; }));
-    parts.push(el("h3", "使えている型"), list);
-  }
-  $("shapesNow").textContent = next.length ? `次は「${next[0].name}」` : "6つとも使えています";
+  if (!parts.length) parts.push(el("p", "今は、足りない型はありません。", "soft"));
+  $("shapesNow").textContent = next.length ? `次は「${next[0].name}」` : "";
   box.replaceChildren(...parts, source);
 }
 

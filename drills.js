@@ -66,11 +66,30 @@ const DRILLS = {
     ["Yes, everything is included.", "Let me confirm what is included before I answer.", "お答えする前に、何が含まれるか確認させてください。", "相手：Is delivery included? （確かではない）"],
     ["Sorry, I said Tuesday, but maybe Thursday.", "Let me correct that. The meeting is on Thursday.", "訂正します。会議は木曜です。", "日にちを言い間違えたことに気づいた。"]]],
 };
+/** 克服のしかた。コツのあとに続ける、[話す前に確かめること, 次の練習ですること]。 */
+const STEPS = {
+  "冠詞": ["名詞を言う前に「初めて出す？ 相手も知っている？」と自分に聞く。", "a question と the invoice のように、a と the を1回ずつ意識して使う。"],
+  "時制": ["動詞を言う前に「終わったこと？ 続いていること？ これから？」を決める。", "sent・called・checked など、過去形の動詞を2つ使って報告する。"],
+  "前置詞": ["日時を言う前に、曜日は on、時刻は at、期限は by を思い出す。", "by Friday のように、期限を1回伝える。"],
+  "単数・複数": ["数を言ったら、すぐ後ろの名詞に s が要るか確かめる。", "three printers のように、数と名詞を続けて2回言う。"],
+  "主語と動詞": ["文を始める前に「誰が」を決めて、動詞の形を合わせる。", "Our client wants ... のように、会社を主語にした文を1つ言う。"],
+  "語順": ["日本語の順で話し始めず、まず「誰が・どうする」を言う。", "日時を必ず文の最後に置く。"],
+  "単語の抜け": ["短い文でも、主語と動詞がそろっているか確かめる。", "It's ... と I want to ... で始まる文を1つずつ言う。"],
+  "単語の選び方": ["日本語が浮かんだら、そのまま訳さず、知っている組み合わせを探す。", "schedule a meeting のような組み合わせを1つ使う。"],
+  "頼み方": ["動詞で文を始めそうになったら、先に Could you と言う。", "頼みごとを Could you ... で2回言う。"],
+  "断り方": ["No と言う前に I'm afraid と言って、代わりの案を考える時間を作る。", "断ったあとに How about ... で別の案を1つ出す。"],
+  "あいさつ": ["始める前に、最初の1文と最後の1文を声に出しておく。", "最後に Thank you for your time. と言ってから終える。"],
+  "短すぎる返事": ["Yes や No を言ったら、止まらずに because か I'll を続ける。", "どの返事も2文以上にする。"],
+  "あいまいな返事": ["maybe と言いそうになったら、日にちか数字を1つ入れる。", "I'll ... by ... の形で、約束を1つ言う。"],
+  "聞き返し方": ["わからないときは黙らず、まず Sorry, と言って間を作る。", "わざと1回、Could you say that again, please? と聞き返す。"],
+  "質問とのずれ": ["答える前に、When・Who・How much のどれを聞かれたかを思い出す。", "1文目は必ず、聞かれたことの答えにする。"],
+  "事実の間違い": ["数字や日にちを言う前に、メモを見て確かめる。", "最後に Let me confirm ... と言って、数字を1つ復唱する。"],
+};
 /** 細かい種類がない記録（大きな種類の名前）は、近いものから出す。 */
 const NEAR = { "文法": "主語と動詞", "丁寧さ": "頼み方", "伝わりにくさ": "あいまいな返事", "話の内容": "質問とのずれ" };
 
-/** その種類のコツと例題。{ tip, list: [{ type, said, better, why, scene }] }。大きな種類のコツは growth.js のものを使うので、空で返す。 */
+/** その種類のコツと、克服の手順と、例題。{ tip, steps: [話す前に, 次の練習で], list: [{ type, said, better, why, scene }] }。大きな種類のコツは growth.js のものを使うので、空で返す。 */
 export function drill(title) {
   const [tip, list] = DRILLS[title] ?? DRILLS[NEAR[title]] ?? ["", []];
-  return { tip: DRILLS[title] ? tip : "", list: list.map(([said, better, why, scene]) => ({ type: "mistake", said, better, why, scene, isSample: true })) };
+  return { tip: DRILLS[title] ? tip : "", steps: STEPS[title] ?? STEPS[NEAR[title]] ?? [], list: list.map(([said, better, why, scene]) => ({ type: "mistake", said, better, why, scene, isSample: true })) };
 }

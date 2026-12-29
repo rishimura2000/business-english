@@ -380,18 +380,31 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .review .ending{grid-column:1}
 #trend{background:var(--fill);border-radius:18px;padding:20px}
 #trend h2{margin-bottom:2px}
-.habit{display:grid;grid-template-columns:26px 1fr auto auto;align-items:center;gap:4px 14px;padding:8px 0}
+.folds .fix{border-top:1px solid var(--line)}
+.fold .fix:not([open])>summary::after{transform:rotate(45deg) translate(-2px,-2px)}
+.folds .fix>.habit{display:grid;grid-template-columns:26px 1fr auto 12px;align-items:center;gap:4px 14px;padding:14px 0;cursor:pointer}
+.fix>.habit::after{grid-area:1/4}
+.fix-body{padding:0 0 26px 40px}
+.fix-body h3:first-child{margin-top:4px}
+.drill>.note+.primary{margin-top:10px}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.how li{display:grid;grid-template-columns:84px 1fr;gap:10px;font-size:15px}
+.how b{font-weight:600;color:var(--accent)}
+.fix-body>.better{margin-top:6px}
+.options{display:grid;gap:10px;margin:16px 0}
+.option{border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left;font-size:17px;line-height:1.5}
+.option.right{opacity:1;border-color:var(--accent);color:var(--accent);font-weight:600}
+.option.wrong{color:var(--soft);opacity:.75}
+.flash .sentence.small{font-size:19px}
 .habit i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-weight:600;font-size:13px}
 .habit b{font-weight:600}.habit span{font-variant-numeric:tabular-nums;color:var(--soft)}
-.habit .bar{grid-column:2/-1}
-#drillTip{margin-top:10px}
-.page #drillCard{margin-top:24px}
+.habit .bar{grid-column:2/4}
 .scene{margin-top:8px;color:var(--soft)}
-#drill .flash .tag.right{margin-top:20px}
+.drill .flash .tag.right{margin-top:20px}
 .habit .bar i{display:block;width:var(--part);height:100%;border-radius:2px;background:var(--accent)}
-.habit:first-of-type>i{background:var(--bad);color:var(--page)}
-.habit:first-of-type b{font-size:19px;color:var(--bad)}
-.habit:first-of-type .bar i{background:var(--bad)}
+.fix:first-of-type .habit>i{background:var(--bad);color:var(--page)}
+.fix:first-of-type .habit b{font-size:19px;color:var(--bad)}
+.fix:first-of-type .habit .bar i{background:var(--bad)}
 
 .page #deck{margin-top:20px}
 .deck-count{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;margin-bottom:10px}
@@ -429,7 +442,7 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .week-goal{width:100%}.week-goal p{font-size:14px;margin-bottom:6px}
 .cheer{font-weight:600;color:var(--accent);margin-top:20px}
 #quickCard{margin-top:20px}
-.flash>.primary,#drillCard .flash .primary{margin-top:18px}
+.flash>.primary,.drill .flash .primary,.drill .flash>.secondary{margin-top:18px}
 #goalSettings select,#goalSettings [type=date],#remindSettings [type=time]{font:inherit;color:inherit;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--page)}
 #remindSettings .secondary{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px}
 
@@ -481,6 +494,9 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
   .advice{grid-row:1}
 }
 @media (max-width:520px){
+  .fix-body{padding-left:0}
+  .how li{grid-template-columns:1fr;gap:2px}
+  .drill .flash{padding:20px}
   .call .pill{min-width:0;padding:12px}
   .top{flex-wrap:wrap;gap:6px;padding:14px 12px}
   .top strong{padding:0 8px}
