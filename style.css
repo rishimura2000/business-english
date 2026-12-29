@@ -28,7 +28,7 @@ input[type=password],input[type=text],textarea{display:block;width:100%;font:inh
 
 /* 上の帯 */
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1000px;margin:0 auto;padding:22px 24px}
-.top strong{font-weight:600;letter-spacing:.01em}
+.top strong{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
 .top nav{display:flex;gap:6px}
 .top button{color:var(--soft);font-size:18px;font-weight:600;min-height:52px;padding:10px 18px;border-radius:12px;white-space:nowrap}
 .top button:hover{color:var(--ink)}

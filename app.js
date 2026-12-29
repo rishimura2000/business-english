@@ -985,16 +985,14 @@ function drawEffort() {
 
 /** レベルアップのための表現。 */
 function drawLanguage() {
-  const s = habits.study();
   advising.isTouched = false;
-  $("shapesNow").textContent = s.sentences ? `最近${s.calls}回の${s.sentences}文から` : "";
-  if (s.sentences) drawShapes(s); else $("shapes").replaceChildren(el("p", "電話か会議の練習をすると、ここに出ます。", "soft"));
+  drawShapes(habits.study());   // 練習の記録がなくても、定番のものを出す
 }
 $("shapes").onclick = () => { advising.isTouched = true; };
 
-/** 言い換えと、まだ使えていない表現。4つずつ、1つ1行にして、開くと声に出して練習できる。 */
+/** 言い換えと、意識して使う表現。使った回数の少ないものから、いつも3つずつ、1つ1行にして、開くと声に出して練習できる。 */
 function drawShapes({ structures }) {
-  const next = structures.filter(g => g.count < 3).slice(0, 4), swaps = habits.swaps(), parts = [];
+  const next = structures.slice(0, 3), swaps = habits.swaps(), parts = [];
   const row = (name, side, english, notes, others = []) => {
     const d = el("details", "", "fix"), head = el("summary", "", "shape-row"), body = el("div", "", "fix-body"), better = el("p", "", "shape-english");
     better.append(markCore(english));
@@ -1011,7 +1009,6 @@ function drawShapes({ structures }) {
   };
   if (swaps.length) parts.push(el("h3", "言い換えてみよう"), ...swaps.map(u => row([el("s", u.habit), el("b", u.phrase)], u.count ? `${u.count}回使用` : "", u.better, [u.japanese, u.why], u.others)));
   if (next.length) parts.push(el("h3", "意識して使ってみよう"), ...next.map(g => row([el("b", g.name)], g.count ? `${g.count}回` : "未使用", g.english, [g.japanese, g.when])));
-  $("shapesNow").textContent = `${swaps.length + next.length}個`;
   $("shapes").replaceChildren(...parts);
 }
 
