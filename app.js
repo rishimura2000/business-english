@@ -853,14 +853,13 @@ const view = { unit: "week", back: 0 };
 const advising = { isBusy: false, tried: "", isTouched: false };   // 言い換えを AI に頼んでいる様子。tried: 最後に頼んだときの、一番新しい練習の id
 function drawTrends() { view.back = 0; drawEffort(); drawHabits(); drawLanguage(); refreshAdvice(); }
 
-/** よくある間違いの順位と、種類ごとの克服のしかた・練習。一番多いものだけ、開いておく。 */
+/** よくある間違いの順位と、種類ごとの克服のしかた・練習。 */
 function drawHabits() {
   const { calls, habits: list, total } = growth.analysis(), [worst] = list;
   $("habitsNow").textContent = worst ? `最近${calls}回で${total}か所` : "";
   $("habits").replaceChildren(...(worst ? list.slice(0, 5).map((h, i) => {
     const d = el("details", "", "fix"), row = el("summary", "", "habit");
     row.append(el("i", String(i + 1)), el("b", h.title), el("span", `${h.count}回`), bar(h.count / worst.count * 100));
-    d.open = !i;
     d.append(row, overcome(h));
     return d;
   }) : [el("p", calls ? "まだ、間違いの記録はありません。" : "電話か会議の練習をすると、ここに出ます。", "soft")]));
@@ -990,7 +989,7 @@ function drawLanguage() {
 }
 $("shapes").onclick = () => { advising.isTouched = true; };
 
-/** 言いかえと、まだ使えていない表現。3つずつ、1つ1行にして、開くと声に出して練習できる。最初の1つだけ開いておく。 */
+/** 言いかえと、まだ使えていない表現。3つずつ、1つ1行にして、開くと声に出して練習できる。 */
 function drawShapes({ structures }) {
   const next = structures.filter(g => g.count < 3).slice(0, 3), swaps = habits.swaps(), parts = [];
   const row = (name, side, english, notes, others = []) => {
@@ -1011,8 +1010,6 @@ function drawShapes({ structures }) {
   if (next.length) parts.push(el("h3", "次に使いたい表現"), ...next.map(g => row([el("b", g.name)], g.count ? `${g.count}回` : "未使用", g.english, [g.japanese, g.when])));
   $("shapesNow").textContent = `言いかえ${swaps.length}・使いたい表現${next.length}`;
   $("shapes").replaceChildren(...parts);
-  const first = $("shapes").querySelector("details");
-  if (first) first.open = true;
 }
 
 /** 前に頼んだあとに練習が増えていたら、自分の文に合う言い換えを AI に頼み直す。失敗したら前のものか定番の言い換えを出したままにして、次の練習が増えるまで頼まない。 */
