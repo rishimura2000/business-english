@@ -9,7 +9,7 @@ import { el, markSpeech, markSaid, markBetter, markMissing, markCore, remarkItem
 import * as work from "./work.js";
 import { icon, ring, radar, bars } from "./visuals.js";
 import { choose, placesOf } from "./partner.js";
-import { character } from "./character.js";
+import { character, look, looks, setLook } from "./character.js";
 import * as habits from "./habits.js";
 import { drill } from "./drills.js";
 import * as motivation from "./motivation.js";
@@ -49,6 +49,16 @@ $("toReview").onclick = () => { delete $("topics").dataset.open; drawReview(); s
 $("toTrends").onclick = () => { drawTrends(); show("trends"); };
 
 // ---- 設定 ----
+/** 人物のアイコン。今の称号の服装で並べ、選んだらすぐに変える。 */
+function drawLooks() {
+  const rank = growth.rankOf(growth.now().level).index;
+  $("looks").replaceChildren(...looks.map(([key, title]) => {
+    const label = option("look", key, title, "", () => setLook(key));
+    label.querySelector("input").checked = key === look();
+    label.lastChild.prepend(character(rank, key));
+    return label;
+  }));
+}
 let afterSettings = null;   // 保存したあとにすること（キーがなくて始められなかった練習など）
 function openSettings(lead = "", then = null) {
   afterSettings = then;
@@ -61,6 +71,7 @@ function openSettings(lead = "", then = null) {
     chips.append(...[...known.offers, ...known.worries].slice(0, 12).map(t => el("li", t)));
     $("understanding").replaceChildren(el("h2", "AI が読み取った、あなたの仕事"), el("p", known.summary), chips, el("p", "ずれていたら、上の内容を詳しく書いて保存してください。場面を作り直します。", "note"));
   }
+  drawLooks();
   const plan = motivation.plan();
   $("goalLevel").replaceChildren(...[[0, "決めない"], ...growth.RANKS.slice(1)].map(([level, title]) => Object.assign(el("option", level ? `Lv.${level} ${title}` : title), { value: level })));
   for (const [id, value] of [["dream", plan.dream], ["until", plan.until], ["goalLevel", plan.level], ["goalScore", plan.score], ["goal", plan.goal]]) $(id).value = value;
