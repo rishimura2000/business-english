@@ -767,10 +767,14 @@ function speakButton(title, again, heard, done) {
   return speak;
 }
 /** お手本を聞くボタン、声でくり返すボタン、聞き取った結果の欄。 */
-function repeatTools(remark) {
+function repeatTools(remark, onRight = () => {}) {
   const heard = el("div", "", "heard"), tools = el("div", "", "pair");
   heard.setAttribute("role", "status");
-  tools.append(soundButton(remark.better, "お手本を聞く", "speak listen"), ...(canListen ? [speakButton("声でリピート", "もう一度リピート", heard, words => heard.replaceChildren(...checked(remark, words)))] : []));
+  tools.append(soundButton(remark.better, "お手本を聞く", "speak listen"), ...(canListen ? [speakButton("声でリピート", "もう一度", heard, words => {
+    const result = checked(remark, words);
+    heard.replaceChildren(...result);
+    if (result.some(n => n.className === "verdict")) onRight();
+  })] : []));
   return [tools, heard];
 }
 
@@ -895,9 +899,10 @@ function askChoice(face, remark, next) {
   const options = el("div", "", "options"), list = Math.random() < 0.5 ? [remark.said, remark.better] : [remark.better, remark.said];
   options.append(...list.map(text => button(text, "option", () => {
     const isRight = text === remark.better, better = el("p", "", "sentence"), go = next(isRight);
+    if (isRight) playDone();
     for (const b of options.children) { b.disabled = true; b.classList.add(b.textContent === remark.better ? "right" : "wrong"); }
     better.append(markBetter(remark));
-    face.append(el("p", isRight ? "◎ 正解です" : "✕ 正しいのは、こちらです", isRight ? "verdict" : "tag bad"), better, go);
+    face.append(el("p", isRight ? "◎ 正解です" : "✕ 正しいのは、こちらです", isRight ? "verdict" : "tag bad"), ...(isRight ? [] : [better]), go);
     go.focus({ preventScroll: true });
   })));
   face.append(el("p", `「${remark.why}」`, "sentence small"), el("p", "正しい、仕事に合う言い方はどちらですか。", "why"), options);
@@ -908,10 +913,11 @@ function askAgain(face, remark, next) {
   said.append(markSaid(remark));
   heard.setAttribute("role", "status");
   const reveal = (...result) => {
-    const better = el("p", "", "sentence"), go = next(result.some(n => n.className === "verdict"));
+    const isRight = result.some(n => n.className === "verdict"), better = el("p", "", "sentence"), go = next(isRight);
+    if (isRight) playDone();
     better.append(markBetter(remark));
     growth.practised();
-    ask.replaceChildren(...result, el("p", "✓ 直した文", "tag right"), better, el("p", remark.why, "why"), ...repeatTools(remark), go);
+    ask.replaceChildren(...result, el("p", "✓ 直した文", "tag right"), better, el("p", remark.why, "why"), ...repeatTools(remark, playDone), go);
     go.focus({ preventScroll: true });
   };
   tools.append(button("答えを見る", "secondary", () => { stopListening(); reveal(); }), ...(canListen ? [speakButton("声で言い直す", "もう一度話す", heard, words => reveal(...checked(remark, words)))] : []));
@@ -946,7 +952,6 @@ function drawEffort() {
   streak.append(mark);
   const split = list => Object.entries(growth.NAMES).map(([kind, name]) => `${name}${list.filter(r => r.kind === kind).length}回`).join("・");
   const chart = bars(days.map((d, i) => ({ value: d.calls.length, isToday: d.isToday, isFuture: d.isFuture, title: `${dateOf(d.date)} ${split(d.calls)}`, label: isWeek ? "月火水木金土日"[i] : i === 0 || (i + 1) % 5 === 0 ? String(i + 1) : "" })));
-  $("effortNow").textContent = `${run.now}日連続・今週${growth.period("week").calls}回`;
   $("effort").replaceChildren(streak, units, nav, ...(now.calls ? [el("p", `練習の回数　${split(days.flatMap(d => d.calls))}`, "note"), chart] : [el("p", `${isWeek ? "この週" : "この月"}の練習は${view.back ? "ありません" : "、まだありません"}。`, "soft empty")]), tiles);
 }
 

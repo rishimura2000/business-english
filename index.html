@@ -143,16 +143,19 @@
 <main id="trends" class="page review summary-page" hidden>
   <div>
     <h1>サマリー</h1>
+    <aside class="advice" aria-labelledby="adviceTitle">
+      <h2 id="adviceTitle"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>さらに伸ばすには</h2>
+      <div id="advice"></div>
+    </aside>
+    <section aria-labelledby="effortTitle">
+      <h2 id="effortTitle"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>取り組み</h2>
+      <div id="effort"></div>
+    </section>
     <div class="folds">
-      <details class="fold" open><summary><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>取り組み<span id="effortNow" class="now"></span></summary><div id="effort"></div></details>
       <details class="fold" open><summary><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>よくある間違い<span id="habitsNow" class="now"></span></summary><div id="habits"></div></details>
       <details class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-length"/></svg>伸ばしたい表現<span id="shapesNow" class="now"></span></summary><div id="shapes"></div></details>
     </div>
   </div>
-  <aside class="advice" aria-labelledby="adviceTitle">
-    <h2 id="adviceTitle"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>さらに伸ばすには</h2>
-    <div id="advice"></div>
-  </aside>
   <div class="ending"><button class="secondary to-home">ホームに戻る</button></div>
 </main>
 
