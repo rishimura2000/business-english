@@ -17,6 +17,7 @@ import * as noise from "./noise.js";
 import { Flow } from "./fluency.js";
 import { canListen, listen, stopListening } from "./speech.js";
 import { say, stopSaying, prepare } from "./reader.js";
+import { readyChime, chime } from "./chime.js";
 
 const $ = id => document.getElementById(id);
 let chosen = null; // 始める前の画面で選んでいる練習
@@ -548,6 +549,7 @@ function review(c) {
   $("resultTitle").textContent = c.scenario.title;
   $("ended").textContent = `${c.mode.ended[c.scenario.partnerLeads ? 0 : 1]}　${clock(c.seconds)}　${c.setting.label}　${c.why}`;
   $("recordTitle").textContent = c.mode.record;
+  $("record").open = false;
   $("feedback").hidden = true;
   drawLog(c, []);
   judge(c);
@@ -657,16 +659,46 @@ function render(r, c, isQuick) {
   });
   // 点数 → 理由 → 良くするコツ → ターゲット → 会話の記録、の順に見せる。
   const cheer = el("p", motivation.afterCall(c.id), "cheer");
-  const breakdown = el("details", "", "fold breakdown"), label = el("summary"), list = el("div");
-  label.append(icon("check"), "採点の内訳と理由", el("span", `${r.total} / 100`, "now"));
-  list.append(...rows);
-  breakdown.append(label, list);
-  $("feedback").replaceChildren(top, points, cheer, gain, breakdown,
-    section(`もっと良い${c.mode.name}にするコツ`, ...r.tips.map(tipItem), ...(remarks.length ? [el("h3", "言い直してみる"), ...remarks.map(m => remarkItem(m, growth.KINDS[m.kind].title))] : [])),
+  const folds = el("div", "", "folds");
+  folds.append(fold("check", "採点の内訳と理由", `${r.total} / 100`, ...rows), ...(r.tips.length ? [fold("spark", `もっと良い${c.mode.name}にするコツ`, `${r.tips.length}つ`, ...r.tips.map(tipItem))] : []));
+  $("feedback").replaceChildren(top, points, cheer, gain, folds,
+    ...(remarks.length ? [redoSection(remarks)] : []),
     targetResult(c));
   $("feedback").hidden = false;
 }
 
+/** 閉じておくトグル。 */
+function fold(name, title, now, ...content) {
+  const d = el("details", "", "fold"), label = el("summary"), body = el("div");
+  label.append(icon(name), title, el("span", now, "now"));
+  body.append(...content);
+  d.append(label, body);
+  return d;
+}
+/** 言い直してみる。番号を付けて並べ、その場で声に出して、正しく言えたら印を付ける。 */
+function redoSection(remarks) {
+  const right = new Set(), can = remarks.filter(m => canListen && !m.part).length, count = el("span", "", "redo-count"), list = el("ol", "", "redo");
+  const draw = () => { count.textContent = can ? `言えた ${right.size} / ${can}` : `${remarks.length}つ`; };
+  list.append(...remarks.map((remark, i) => {
+    const item = el("li"), said = el("p", "", "said"), better = el("p", "", "sentence"), head = el("p", "", "redo-head"), isMistake = remark.type === "mistake";
+    said.append(markSaid(remark));
+    better.append(markBetter(remark));
+    head.append(el("i", String(i + 1)), el("span", `${isMistake ? "✕" : "△"} ${growth.KINDS[remark.kind].title}`, `tag ${isMistake ? "bad" : "could"}`));
+    item.append(head, el("small", "あなたの英語"), said, el("small", isMistake ? "正しい言い方" : "もっと良い言い方"), better, ...(remark.why ? [el("p", remark.why, "why")] : []));
+    if (!remark.part) item.append(...repeatTools(remark, "声で言い直す", "もう一度言う", () => {
+      if (!right.has(remark)) head.append(el("b", "✓ 言えました"));
+      right.add(remark);
+      item.classList.add("right");
+      draw();
+    }));
+    return item;
+  }));
+  draw();
+  prepareVoices(remarks.filter(m => !m.part).slice(0, 2).map(m => m.better));
+  const s = section("言い直してみる", list);
+  s.querySelector("h2").append(count);
+  return s;
+}
 function tipItem({ tip, phrase, japanese }, i) {
   const d = el("div", "", "tip"), body = el("div");
   body.append(el("p", tip), ...(phrase ? [el("p", phrase, "phrase")] : []), ...(japanese ? [el("p", japanese, "note")] : []));
@@ -740,6 +772,7 @@ function speakButton(title, again, heard, done) {
   const label = el("span", title);
   let session = null;
   const speak = button("", "speak", () => {
+    readyChime();
     if (session) { session.finish(); return; }
     heard.replaceChildren();
     label.textContent = "聞いています";
@@ -755,10 +788,14 @@ function speakButton(title, again, heard, done) {
   return speak;
 }
 /** お手本を聞くボタン、声でくり返すボタン、聞き取った結果の欄。 */
-function repeatTools(remark) {
+function repeatTools(remark, title = "声でリピート", again = "もう一度リピート", onRight) {
   const heard = el("div", "", "heard"), tools = el("div", "", "pair");
   heard.setAttribute("role", "status");
-  tools.append(soundButton(remark.better, "お手本を聞く", "speak listen"), ...(canListen ? [speakButton("声でリピート", "もう一度リピート", heard, words => heard.replaceChildren(...checked(remark, words)))] : []));
+  tools.append(soundButton(remark.better, "お手本を聞く", "speak listen"), ...(canListen ? [speakButton(title, again, heard, words => {
+    const result = checked(remark, words);
+    heard.replaceChildren(...result);
+    if (result.some(n => n.className === "verdict")) onRight?.();
+  })] : []));
   return [tools, heard];
 }
 
@@ -801,7 +838,8 @@ function checked(remark, words) {
   yours.append(el("small", "聞き取った英語"), words);
   if (remark.part) return [yours];   // 一部だけの例（仮の採点のもの）は、文全体と比べられない
   const { text, near, missed } = markMissing(words, remark.better), isRight = !missed && near >= 0.8, result = el("p", isRight ? "◎ お手本どおりに言えました" : "", isRight ? "verdict" : "again");
-  if (!isRight) result.append(el("small", near >= 0.8 ? "あと少し。色の付いたところを、もう一度" : "色の付いたところを、もう一度"), text);
+  if (isRight) chime();
+  else result.append(el("small", near >= 0.8 ? "あと少し。色の付いたところを、もう一度" : "色の付いたところを、もう一度"), text);
   return [yours, result];
 }
 
