@@ -1,6 +1,7 @@
 import { MODES, modeOf } from "./modes.js";
 import { clock, part, press } from "./stages.js";
 import { load, store } from "./store.js";
+import { backupFile, readBackup, useBackup } from "./backup.js";
 import { Live, Voice } from "./live.js";
 import { grade, score, wordCount, JUDGES } from "./grade.js";
 import { quickRaw } from "./quick.js";
@@ -59,6 +60,12 @@ function drawLooks() {
     return label;
   }));
 }
+function saveFile(text, type, name) {
+  const link = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type }));
+  Object.assign(link, { href: url, download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
 let afterSettings = null;   // 保存したあとにすること（キーがなくて始められなかった練習など）
 function openSettings(lead = "", then = null) {
   afterSettings = then;
@@ -79,6 +86,7 @@ function openSettings(lead = "", then = null) {
   $("weekdays").checked = plan.weekdays;
   $("notify").checked = plan.notify && motivation.canNotify && Notification.permission === "granted";
   $("notifyState").textContent = "";
+  $("backupState").replaceChildren();
   show("settings");
 }
 const keepPlan = () => motivation.setPlan({ dream: $("dream").value.trim(), until: $("until").value, level: Number($("goalLevel").value), score: Number($("goalScore").value), goal: Number($("goal").value), time: $("time").value || motivation.plan().time, weekdays: $("weekdays").checked, notify: $("notify").checked, isSet: true });
@@ -91,10 +99,28 @@ $("notify").onchange = async () => {
 };
 $("toCalendar").onclick = () => {
   keepPlan();
-  const link = document.createElement("a"), url = URL.createObjectURL(new Blob([motivation.calendarFile(new URL(".", location.href).href)], { type: "text/calendar" }));
-  Object.assign(link, { href: url, download: "business-english-reminder.ics" });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  saveFile(motivation.calendarFile(new URL(".", location.href).href), "text/calendar", "business-english-reminder.ics");
+};
+const tellBackup = (text, ...more) => $("backupState").replaceChildren(el("p", text), ...more);
+$("backupSave").onclick = () => {
+  const text = backupFile(), backup = readBackup(text);
+  if (!backup) { tellBackup("書き出せませんでした。記録に、読み込めない部分があります。"); return; }   // あとで読み込めないファイルは渡さない
+  saveFile(text, "application/json", `business-english-${new Date().toLocaleDateString("sv")}.json`);
+  tellBackup(`練習${backup.count}回分を書き出しました。`);
+};
+$("backupOpen").onclick = () => $("backupFile").click();
+$("backupFile").onchange = async () => {
+  const [file] = $("backupFile").files;
+  if (!file) return;
+  const backup = readBackup(await file.text().catch(() => ""));
+  $("backupFile").value = "";   // 同じファイルを、もう一度選べるようにする
+  if (!backup) { tellBackup("このファイルは読み込めません。このアプリで書き出したファイルを選んでください。"); return; }
+  const mine = growth.all().length, go = el("button", mine ? "置き換える" : "この記録を読み込む", "primary");
+  go.type = "button";
+  go.onclick = () => {
+    if (useBackup(backup)) location.reload(); else tellBackup("このブラウザに保存できませんでした。元の記録は、そのまま残っています。");
+  };
+  tellBackup(`${new Date(backup.at).toLocaleDateString("ja-JP")}に書き出した、練習${backup.count}回分です。${mine ? `このブラウザにある練習${mine}回分は消えて、置き換わります。` : ""}`, go);
 };
 setInterval(() => motivation.remind(isTalking()), 30000);
 $("key").value = storage.get();

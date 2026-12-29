@@ -3,6 +3,19 @@
 const placeOf = name => `all.${name}.v1`;
 export function load(name, empty) { return read(placeOf(name)) ?? empty; }
 export function store(name, value) { try { localStorage.setItem(placeOf(name), JSON.stringify(value)); } catch { /* 保存できなくても、画面を閉じるまでは使える */ } }
+/** まとめて置き換える。null のものは消す。途中で保存できなくなったら、全部を元に戻して false を返す。 */
+export function restore(values) {
+  const names = Object.keys(values), before = {};
+  const put = (name, text) => text === null ? localStorage.removeItem(placeOf(name)) : localStorage.setItem(placeOf(name), text);
+  try {
+    for (const name of names) before[name] = localStorage.getItem(placeOf(name));
+    for (const name of names) put(name, values[name] === null ? null : JSON.stringify(values[name]));
+    return true;
+  } catch {
+    try { for (const name of names) put(name, null); for (const name of names) put(name, before[name] ?? null); } catch { /* 保存できないブラウザ */ }
+    return false;
+  }
+}
 function read(place) { try { return JSON.parse(localStorage.getItem(place)); } catch { return null; } }
 
 /** 前のアプリの記録を合わせる。phone・meeting は、名前から前の値を読む関数。 */

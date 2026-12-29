@@ -437,6 +437,8 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .looks .character{width:72px;height:72px}
 .looks input:checked+span{border-color:var(--accent);background:var(--fill);color:var(--ink);font-weight:600}
 .looks input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#backupState p{margin:12px 0}#backupState .primary{margin:0 0 14px}
 .goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .page .goals{border:1px solid var(--line);border-radius:18px;padding:16px 22px;margin:0 0 12px}
 .goals-head{display:flex;align-items:center;gap:10px}
