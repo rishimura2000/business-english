@@ -399,6 +399,11 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .fix:first-of-type .habit b{color:var(--bad)}
 .fix:first-of-type .habit .bar i{background:var(--bad)}
 
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.topic{display:flex;align-items:baseline;gap:8px;min-height:44px;padding:8px 16px;border-radius:22px;background:var(--fill)}
+.topic span{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.topic[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:600}
+.topic[aria-pressed=true] span{color:inherit}
 .page #deck{margin-top:20px}
 .deck-count{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;margin-bottom:10px}
 .flash{border:1px solid var(--line);border-radius:20px;padding:26px 28px}
@@ -435,7 +440,7 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .week-goal{width:100%}.week-goal p{font-size:14px;margin-bottom:6px}
 .cheer{font-weight:600;color:var(--accent);margin-top:20px}
 #quickCard{margin-top:20px}
-.flash>.primary,.drill .flash .primary,.drill .flash>.secondary{margin-top:18px}
+.flash>.primary,.flash>.secondary,.drill .flash .primary,.drill .flash>.secondary{margin-top:18px}
 #goalSettings select,#goalSettings [type=date],#remindSettings [type=time]{font:inherit;color:inherit;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--page)}
 #remindSettings .secondary{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px}
 
@@ -456,11 +461,6 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .fix-body h3{margin:16px 0 6px}
 .drill .flash .primary,.drill .flash>.secondary{margin-top:10px}
 .summary-page{display:block;max-width:760px}
-.summary-page.with-side{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0 32px;max-width:1120px;align-items:stretch}
-.side-box{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--page)}
-.side-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
-.side-head b{font-size:17px;font-weight:600}
-.side-box .flash{border:0;padding:0}
 .summary-page section{margin-top:24px}
 .summary-page h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0}
 .summary-page h2 .icon{margin:0}
@@ -509,7 +509,6 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
   .level .streak{grid-column:1/-1;grid-row:3}
   .level .phrases{grid-column:1/-1;grid-row:4}
   .review{grid-template-columns:minmax(0,1fr);gap:32px}
-  .summary-page.with-side{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:520px){
   .fix>.fix-body{padding-left:0}

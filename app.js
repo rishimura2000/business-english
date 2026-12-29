@@ -45,7 +45,7 @@ function show(id) {
 }
 function goHome() { phrases = null; drawHome(); show("home"); }
 for (const b of [$("toHome"), ...document.querySelectorAll(".to-home")]) b.onclick = () => { goHome(); if (!makings[mode.kind].error) refreshWork(); };
-$("toReview").onclick = () => { drawReview(); show("review"); };
+$("toReview").onclick = () => { delete $("topics").dataset.open; drawReview(); show("review"); };
 $("toTrends").onclick = () => { drawTrends(); show("trends"); };
 
 // ---- 設定 ----
@@ -706,8 +706,17 @@ function targetResult(c) {
 // ---- 復習（フラッシュカード） ----
 let deck = [];        // 今回のカード。「まだ」を選んだものは最後に回す
 let deckSize = 0;
-function drawReview() {
-  deck = growth.toReview();
+let topic = "";       // 今回の項目（観点の名前）
+const cardsOf = kind => growth.toReview().filter(r => r.kind === kind);
+/** 復習するものが残っている項目。枚数の多い順。 */
+function topicsLeft() {
+  const list = growth.toReview(), count = kind => list.filter(r => r.kind === kind).length;
+  return Object.keys(growth.KINDS).filter(count).map(kind => ({ kind, title: growth.KINDS[kind].title, count: count(kind) })).sort((a, b) => b.count - a.count);
+}
+/** 項目を選んで始める。選ばなければ、一番多く残っている項目から。 */
+function drawReview(kind) {
+  topic = kind ?? topicsLeft()[0]?.kind ?? "";
+  deck = cardsOf(topic);
   deckSize = deck.length;
   drawTrend();
   drawCard();
@@ -716,9 +725,23 @@ function drawTrend() {
   const list = growth.toReview(), done = growth.masteredCount(), { calls, parts } = growth.analysis();
   $("reviewLead").textContent = !calls ? "電話か会議の練習をすると、直すところがここに出ます。"
     : list.length ? `残り ${list.length}枚　覚えた ${done}枚` : `直すところは、すべて覚えました（${done}枚）。`;
-  $("reviewAll").hidden = !list.length;
+  const left = topicsLeft(), mine = cardsOf(topic), order = [...$("topics").children].map(b => b.dataset.kind);
+  // カードを進めている間は、並びを変えない。終わった項目は、選んでいる間だけ残す。
+  if (topic && !left.some(t => t.kind === topic)) left.push({ kind: topic, title: growth.KINDS[topic].title, count: 0 });
+  if ($("topics").dataset.open) left.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  $("topics").dataset.open = "1";
+  $("topics").hidden = !topic;
+  $("topics").replaceChildren(...left.map(t => {
+    const b = button("", "topic", () => { drawReview(t.kind); $("topics").querySelector("[aria-pressed=true]")?.focus({ preventScroll: true }); });
+    b.dataset.kind = t.kind;
+    b.setAttribute("aria-pressed", t.kind === topic);
+    b.append(t.title, el("span", t.count ? `${t.count}枚` : "✓"));
+    return b;
+  }));
+  $("reviewAll").hidden = !mine.length;
+  $("reviewAllTitle").textContent = mine.length ? `「${growth.KINDS[topic].title}」を一覧で見る` : "";
   $("trend").hidden = !calls;
-  $("reviewList").replaceChildren(...list.map(m => remarkItem(m, growth.KINDS[m.kind].title)));
+  $("reviewList").replaceChildren(...mine.map(m => remarkItem(m, growth.KINDS[m.kind].title)));
   if (!calls) return;
 
   $("trend").replaceChildren(el("h2", "観点ごとの点"), el("p", `最近${calls}回の練習の平均`, "note"), radar(parts));
@@ -788,9 +811,10 @@ function drawCard() {
   count.append(el("span", `${Math.min(deckSize, deckSize - deck.length + 1)} / ${deckSize} 枚`));
   $("deck").replaceChildren(count, face);
   if (!deck.length) {
-    const left = growth.toReview().length;
-    face.append(el("p", left ? "ひととおり終わりました。" : "すべて覚えました。", "sentence"));
-    if (left) face.append(button(`もう一周する（${left}枚）`, "primary", drawReview));
+    const left = cardsOf(topic).length, next = topicsLeft().find(t => t.kind !== topic), go = kind => () => { drawReview(kind); $("deck").querySelector("button")?.focus({ preventScroll: true }); };
+    face.append(el("p", left ? `「${growth.KINDS[topic].title}」が、ひととおり終わりました。` : next ? `「${growth.KINDS[topic].title}」は、すべて覚えました。` : "すべて覚えました。", "sentence"));
+    if (next) face.append(button(`次は「${next.title}」（${next.count}枚）`, "primary", go(next.kind)));
+    if (left) face.append(button(`もう一周する（${left}枚）`, next ? "secondary" : "primary", go(topic)));
     return;
   }
 
@@ -825,7 +849,7 @@ function checked(remark, words) {
 // ---- サマリー ----
 const view = { unit: "week", back: 0 };
 const advising = { isBusy: false, tried: "", isTouched: false };   // 言い換えを AI に頼んでいる様子。tried: 最後に頼んだときの、一番新しい練習の id
-function drawTrends() { view.back = 0; closeSide(); drawEffort(); drawHabits(); drawLanguage(); refreshAdvice(); }
+function drawTrends() { view.back = 0; drawEffort(); drawHabits(); drawLanguage(); refreshAdvice(); }
 
 /** よくある間違いの順位と、種類ごとの克服のしかた・練習。一番多いものだけ、開いておく。 */
 function drawHabits() {
@@ -859,13 +883,7 @@ function overcome(habit) {
   }
   // 選ぶ問題は例題から3つ。言い直す問題は、自分の間違いを先にして3つ。
   const questions = [...list.map(remark => ({ remark, isChoice: true })), ...[...mine, ...list].slice(0, 3).map(remark => ({ remark }))];
-  // 広い画面ではサイドに出す。スマホでは横に置けないので、その場に出す。
-  const begin = () => {
-    const isWide = matchMedia("(min-width:821px)").matches, place = isWide ? $("sideDrill") : box;
-    if (isWide) openSide(habit.title, start);
-    drawDrill(place, questions, 0, 0, begin);
-    if (isWide) place.querySelector("button")?.focus({ preventScroll: true });
-  };
+  const begin = () => drawDrill(box, questions, 0, 0, begin);
   const start = button("練習を始める", "primary", begin);
   if (questions.length) {
     start.setAttribute("aria-label", `${habit.title}の練習を始める`);
@@ -874,27 +892,6 @@ function overcome(habit) {
   }
   return body;
 }
-/** 練習を出すサイド。from: 閉じたあとに戻るボタン */
-let sideFrom = null;
-function openSide(title, from) {
-  sideFrom = from;
-  $("sideTitle").textContent = `「${title}」の練習`;
-  $("side").hidden = false;
-  $("trends").classList.add("with-side");
-}
-function closeSide() {
-  sideFrom = null;
-  $("side").hidden = true;
-  $("sideDrill").replaceChildren();
-  $("trends").classList.remove("with-side");
-}
-$("sideClose").onclick = () => {
-  const from = sideFrom;
-  stopListening();
-  stopSaying();
-  closeSide();
-  from?.focus({ preventScroll: true });
-};
 /** 練習の1問。サマリーの中で、そのまま進める。 */
 function drawDrill(box, questions, at, right, again) {
   stopListening();
@@ -991,7 +988,7 @@ function drawLanguage() {
 }
 $("shapes").onclick = () => { advising.isTouched = true; };
 
-/** 言い換えと、使えていない型。3つずつ、1つ1行にして、開くと声に出して練習できる。最初の1つだけ開いておく。 */
+/** 別の言い方と、まだ使えていない表現。3つずつ、1つ1行にして、開くと声に出して練習できる。最初の1つだけ開いておく。 */
 function drawShapes({ structures }) {
   const next = structures.filter(g => g.count < 3).slice(0, 3), swaps = habits.swaps(), parts = [];
   const row = (name, side, english, notes, others = []) => {
@@ -1008,9 +1005,9 @@ function drawShapes({ structures }) {
     d.append(head, body);
     return d;
   };
-  if (swaps.length) parts.push(el("h3", "言い換えてみる"), ...swaps.map(u => row([el("s", u.habit), el("b", u.phrase)], u.count ? `${u.count}回使用` : "", u.better, [u.japanese, u.why], u.others)));
-  if (next.length) parts.push(el("h3", "次に使いたい型"), ...next.map(g => row([el("b", g.name)], g.count ? `${g.count}回` : "未使用", g.english, [g.japanese, g.when])));
-  $("shapesNow").textContent = `言い換え${swaps.length}・型${next.length}`;
+  if (swaps.length) parts.push(el("h3", "別の言い方"), ...swaps.map(u => row([el("s", u.habit), el("b", u.phrase)], u.count ? `${u.count}回使用` : "", u.better, [u.japanese, u.why], u.others)));
+  if (next.length) parts.push(el("h3", "次に使いたい表現"), ...next.map(g => row([el("b", g.name)], g.count ? `${g.count}回` : "未使用", g.english, [g.japanese, g.when])));
+  $("shapesNow").textContent = `別の言い方${swaps.length}・使いたい表現${next.length}`;
   $("shapes").replaceChildren(...parts);
   const first = $("shapes").querySelector("details");
   if (first) first.open = true;
