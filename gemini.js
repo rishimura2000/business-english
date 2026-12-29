@@ -1,9 +1,9 @@
 // 文章の AI に頼み、決まった形（JSON）の返事をもらう。
 // 返事は届いた分から受け取る。時間切れは「全部で何秒」ではなく「届かなくなって何秒」で決めるので、長い返事でも途中で切らない。
 const MODELS = [
-  { id: "gemini-helium", usesSchema: true },
+  { id: "gemini-helium", usesSchema: true, canSkipThinking: true },
   { id: "gemini-3.8-flash", usesSchema: true },
-  { id: "gemini-3.5-flash-lite", usesSchema: false },
+  { id: "gemini-3.5-flash-lite", usesSchema: false, canSkipThinking: true },
 ];
 const FIRST = 60000, NEXT = 25000;   // 最初の文字まで・次の文字まで待つ長さ（ミリ秒）
 
@@ -28,7 +28,7 @@ export function parse(answer) {
   return JSON.parse(cut);
 }
 
-async function ask(model, key, { system, text, schema, read }, signal) {
+async function ask(model, key, { system, text, schema, read }, signal, isFast) {
   const stop = new AbortController(), quit = () => stop.abort();
   signal.addEventListener("abort", quit);
   let timer = setTimeout(quit, FIRST), answer = "", ending = "";
@@ -40,7 +40,7 @@ async function ask(model, key, { system, text, schema, read }, signal) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: "user", parts: [{ text }] }],
-        generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "LOW" }, ...(model.usesSchema && { responseJsonSchema: schema }) },
+        generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: isFast && model.canSkipThinking ? "MINIMAL" : "LOW" }, ...(model.usesSchema && { responseJsonSchema: schema }) },
       }),
     });
     if (!response.ok) {
@@ -77,9 +77,11 @@ async function ask(model, key, { system, text, schema, read }, signal) {
 
 /**
  * 1つ目の AI が wait ミリ秒たっても答えないか失敗したら、次の AI にも頼む。最初に届いた返事を使う。
+ * isFast にすると、考える時間を最小にし、2つ目には一番軽い AI を使う。
  * read(raw) は返事を確かめて使う形にする。使えない返事なら例外を投げる。
  */
-export async function request(key, question, { wait = 12000, limit = 90000 } = {}) {
+export async function request(key, question, { wait = 12000, limit = 90000, isFast = false } = {}) {
+  const models = isFast ? [MODELS[0], MODELS[2], MODELS[1]] : MODELS;
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), limit), failures = [];
   let step;
   try {
@@ -87,12 +89,12 @@ export async function request(key, question, { wait = 12000, limit = 90000 } = {
       let next = 0;
       const start = () => {
         clearTimeout(step);
-        if (next >= MODELS.length) return;
-        const model = MODELS[next++];
-        if (next < MODELS.length) step = setTimeout(start, wait);
-        ask(model, key, question, stop.signal).then(resolve, error => {
+        if (next >= models.length) return;
+        const model = models[next++];
+        if (next < models.length) step = setTimeout(start, wait);
+        ask(model, key, question, stop.signal, isFast).then(resolve, error => {
           failures.push(error.message);
-          if (failures.length === MODELS.length) reject(error); else start();
+          if (failures.length === models.length) reject(error); else start();
         });
       };
       start();

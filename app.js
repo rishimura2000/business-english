@@ -2,7 +2,7 @@ import { MODES, modeOf } from "./modes.js";
 import { clock, part, press } from "./stages.js";
 import { load, store } from "./store.js";
 import { Live, Voice } from "./live.js";
-import { grade, score, wordCount } from "./grade.js";
+import { grade, score, wordCount, JUDGES } from "./grade.js";
 import { quickRaw } from "./quick.js";
 import * as growth from "./growth.js";
 import { el, markSpeech, markSaid, markBetter, markMissing, markCore, remarkItem, hasSaid } from "./marks.js";
@@ -35,8 +35,8 @@ const isFree = scenario => scenario === modeOf(scenario).free;
 function show(id) {
   stopListening();
   stopSaying();
-  for (const page of ["home", "brief", "review", "quick", "drill", "trends", "settings", "call", "room", "result"]) $(page).hidden = page !== id;
-  $("top").hidden = id === "call" || id === "room";
+  for (const page of ["home", "brief", "review", "quick", "drill", "trends", "settings", "call", "room", "judging", "result"]) $(page).hidden = page !== id;
+  $("top").hidden = id === "call" || id === "room" || id === "judging";
   for (const [button, page] of [["toHome", "home"], ["toReview", "review"], ["toTrends", "trends"], ["toSettings", "settings"]]) {
     if (page === id || page === "trends" && id === "drill") $(button).setAttribute("aria-current", "page"); else $(button).removeAttribute("aria-current");
   }
@@ -452,7 +452,7 @@ function heard(c, { pcm, level }) {
     // 周りの音の大きさに合わせて、話しているかどうかの境目を変える。
     c.floor = level < c.floor ? level : Math.min(0.05, c.floor * 1.002 + 1e-6);
     if (level > Math.max(0.012, c.floor * 3)) {
-      c.quietSince = performance.now(); c.nudges = 0; c.hasSpoken = true;
+      c.quietSince = c.spokeAt = performance.now(); c.nudges = 0; c.hasSpoken = true;
       if (!c.voice.busy) c.flow.voice(c.quietSince);
     }
   }
@@ -522,10 +522,12 @@ async function finish(c, why) {
   c.stopNoise?.();
   c.stage.end(c);
   c.live.finishSpeaking();
-  await new Promise(done => setTimeout(done, 2300));   // 終わりの音と、最後の発言の文字起こしを待つ
+  // 直前まで話していたときだけ、最後の発言の文字起こしを長めに待つ。
+  const recent = performance.now() - (c.spokeAt ?? -Infinity) < 3000, whole = 2300, wait = recent ? whole : 900;
+  await new Promise(done => setTimeout(done, wait));
   c.turns = c.live.turns.map(({ user, partner, cut }) => ({ user: user.trim(), partner: partner.trim(), cut })).filter(t => t.user || t.partner);
   c.why = why;
-  release(c);
+  setTimeout(release, whole - wait, c);   // 終わりの音は、最後まで鳴らす
   last = c;
   review(c);
 }
@@ -543,7 +545,6 @@ function release(c) {
 
 // ---- ふり返り ----
 function review(c) {
-  show("result");
   $("resultTitle").textContent = c.scenario.title;
   $("ended").textContent = `${c.mode.ended[c.scenario.partnerLeads ? 0 : 1]}　${clock(c.seconds)}　${c.setting.label}　${c.why}`;
   $("recordTitle").textContent = c.mode.record;
@@ -561,36 +562,54 @@ function drawLog(c, remarks) {
   $("legend").hidden = !remarks.length;
 }
 
+/** 採点する。終わるまでは判定中の画面を出し、点数は見せない。全部そろってから結果の画面に移る。 */
+let unsaved = null;   // 判定中の練習。途中でページを閉じても、練習した記録は残す
 async function judge(c) {
-  $("grading").hidden = false;
-  $("retry").hidden = true;
   if (!wordCount(c.turns)) {
     $("gradingText").textContent = "達成度 0 / 100。あなたの英語を聞き取れませんでした。声が届いていないときは、マイクの設定を確かめてください。";
+    $("grading").hidden = false;
+    $("retry").hidden = true;
+    show("result");
     return;
   }
-  // まず決まりだけの採点をすぐに出し、AI の採点が届いたら置き換える。
-  const quickly = quickRaw(c, c.turns), quick = score(quickly, c.turns, c);
-  if (!c.graded) settle(c, quick, true, true);
-  const from = performance.now();
-  let state = "仮の採点です。AI が会話の中身まで詳しく採点しています";
-  const wait = () => { $("gradingText").textContent = `${state}（${Math.round((performance.now() - from) / 1000)}秒）`; };
-  wait();
-  const timer = setInterval(() => { if (last === c) wait(); }, 1000);
+  const quickly = quickRaw(c, c.turns), from = performance.now();
+  const isWatched = () => last === c && !$("judging").hidden;
+  const draw = () => {
+    $("judgingText").textContent = `${Math.round((performance.now() - from) / 1000)}秒`;
+    $("judges").replaceChildren(...Object.entries(JUDGES).map(([part, title]) => el("li", title, c.graded?.[part] ? "done" : "")));
+  };
+  $("judgingTitle").textContent = "判定中です";
+  $("spinner").hidden = $("judges").hidden = false;
+  $("judgingFailed").hidden = true;
+  draw();
+  show("judging");
+  unsaved = { c, result: score(quickly, c.turns, c) };
+  const timer = setInterval(() => { if (isWatched()) draw(); }, 500);
   try {
-    settle(c, await grade(c.key, c, c.turns, quickly, (result, part) => {
-      state = part === "content" ? "内容の採点が出ました。英語の間違いを確認しています" : "英語の間違いの確認が終わりました。内容を採点しています";
-      settle(c, result, true, true);
-      if (last === c) wait();
-    }), false);
-    if (last === c) $("grading").hidden = true;
+    const result = await grade(c.key, c, c.turns, quickly, () => { if (isWatched()) draw(); });
+    settle(c, result, false);
+    $("grading").hidden = true;
+    if (isWatched()) show("result");
   } catch (error) {
-    settle(c, error.soFar ?? quick, true);
-    if (last !== c) return;
-    $("gradingText").textContent = `AI の採点を全部は受け取れなかったので、仮の採点です。理由：${error.message}`;
-    $("retry").hidden = false;
-  } finally { clearInterval(timer); }
+    const result = error.soFar ?? unsaved?.result ?? score(quickly, c.turns, c);
+    settle(c, result, true);
+    if (!isWatched()) return;
+    $("judgingTitle").textContent = "判定できませんでした";
+    $("judgingText").textContent = error.message;
+    $("spinner").hidden = $("judges").hidden = true;
+    $("judgingFailed").hidden = false;
+    $("judgeQuick").onclick = () => {
+      $("gradingText").textContent = "AI の採点がそろわなかったので、仮の点数です。";
+      $("grading").hidden = $("retry").hidden = false;
+      show("result");
+    };
+  } finally {
+    clearInterval(timer);
+    if (unsaved?.c === c) unsaved = null;
+  }
 }
-$("retry").onclick = () => judge(last);
+addEventListener("pagehide", () => { if (unsaved) save(unsaved.c, unsaved.result); });
+$("retry").onclick = $("judgeAgain").onclick = () => judge(last);
 $("again").onclick = () => { fail(""); show("brief"); };
 
 /** 観点ごとの達成度（%）。 */
@@ -598,12 +617,14 @@ function partsOf({ rows }) {
   const percent = list => Math.round(list.reduce((n, r) => n + r.got, 0) / list.reduce((n, r) => n + r.max, 0) * 100);
   return Object.fromEntries(Object.keys(growth.PARTS).map(key => [key, percent(key === "goal" ? rows.slice(0, 3) : rows.filter(r => r.key === key))]));
 }
-/** 結果を記録に残し、まだその結果を見ていれば画面にも出す。 */
-function settle(c, result, isQuick, isWaiting = false) {
-  const remarks = [...result.mistakes, ...result.improvements];
-  growth.save({ id: c.id, kind: c.mode.kind, scenario: c.scenario.id, at: c.endedAt, seconds: Math.round(c.seconds), said: c.turns.map(t => t.user).filter(Boolean), score: result.total, parts: partsOf(result), remarks });
+function save(c, result) {
+  growth.save({ id: c.id, kind: c.mode.kind, scenario: c.scenario.id, at: c.endedAt, seconds: Math.round(c.seconds), said: c.turns.map(t => t.user).filter(Boolean), score: result.total, parts: partsOf(result), remarks: [...result.mistakes, ...result.improvements] });
+}
+/** 結果を記録に残し、結果の画面を作る。 */
+function settle(c, result, isQuick) {
+  save(c, result);
   drawHome();
-  if (last === c) { render(result, c, isQuick, isWaiting); drawLog(c, remarks); }
+  if (last === c) { render(result, c, isQuick); drawLog(c, [...result.mistakes, ...result.improvements]); }
 }
 
 function meter(label, value, percent) {
@@ -614,7 +635,7 @@ function meter(label, value, percent) {
 }
 function section(title, ...content) { const s = el("section"); s.append(el("h2", title), ...content); return s; }
 
-function render(r, c, isQuick, isWaiting) {
+function render(r, c, isQuick) {
   const got = growth.earned(c.id), gain = el("div", "", "gain"), head = el("p"), top = el("div", "", "overview");
   const title = growth.rankOf(got.after.level).title;
   head.append(el("span", got.isRankUp ? `称号が「${title}」になりました（レベル ${got.after.level}）` : got.isLevelUp ? `レベル ${got.after.level} に上がりました` : `${title}　レベル ${got.after.level}`, got.isLevelUp ? "up" : ""),
@@ -622,7 +643,6 @@ function render(r, c, isQuick, isWaiting) {
   const words = el("div");
   words.append(head, bar(got.after.into / got.after.needed * 100), el("p", `${got.after.into} / ${got.after.needed} EXP`, "note"));
   gain.append(character(growth.rankOf(got.after.level).index), words);
-  gain.hidden = isWaiting;   // 点が変わるかもしれない間は、レベルを出さない
 
   const parts = partsOf(r), remarks = [...r.mistakes, ...r.improvements];
   top.append(ring(r.total, r.total, isQuick ? "仮の達成度" : "達成度", "large"), radar(Object.entries(growth.PARTS).map(([key, title]) => ({ title, percent: parts[key] }))));
@@ -637,9 +657,7 @@ function render(r, c, isQuick, isWaiting) {
   });
   // 点数 → 理由 → 良くするコツ → ターゲット → 会話の記録、の順に見せる。
   const cheer = el("p", motivation.afterCall(c.id), "cheer");
-  cheer.hidden = isWaiting;
   const breakdown = el("details", "", "fold breakdown"), label = el("summary"), list = el("div");
-  breakdown.open = !$("feedback").hidden && Boolean($("feedback").querySelector(".breakdown")?.open);   // 採点し直しても、開いたままにする
   label.append(icon("check"), "採点の内訳と理由", el("span", `${r.total} / 100`, "now"));
   list.append(...rows);
   breakdown.append(label, list);

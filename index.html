@@ -226,10 +226,22 @@
   </div>
 </main>
 
+<main id="judging" class="page judging" hidden>
+  <div id="spinner" class="spinner" aria-hidden="true"></div>
+  <h1 id="judgingTitle" role="status"></h1>
+  <p id="judgingText" class="soft"></p>
+  <ul id="judges"></ul>
+  <div id="judgingFailed" hidden>
+    <button id="judgeAgain" class="primary">もう一度採点する</button>
+    <button id="judgeQuick" class="secondary">仮の点数で見る</button>
+  </div>
+  <button class="link to-home">ホームに戻る</button>
+</main>
+
 <main id="result" class="page" hidden>
   <p id="ended" class="soft"></p>
   <h1 id="resultTitle"></h1>
-  <div id="grading" class="notice"><p id="gradingText" role="status"></p><button id="retry" class="link" hidden>AI にもう一度採点してもらう</button></div>
+  <div id="grading" class="notice"><p id="gradingText" role="status"></p><button id="retry" class="link" hidden>もう一度採点する</button></div>
   <div id="feedback" hidden></div>
   <details id="record" open>
     <summary id="recordTitle"></summary>
