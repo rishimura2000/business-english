@@ -28,8 +28,7 @@ function chime(c, notes) {
 export const phone = {
   page: "call", voice: [280, 3600], first: 5, silence: 8, wrapUp: 45,
   ended: { time: "5分たったので、通話を終えました。", left: "相手が先に電話を切りました。" },
-  cues: { wrapUp: "You have to go to a meeting now. Politely say so and end the call", giveUp: "Still nobody answers. Say you will call back another time, and goodbye", nobody: "The call is connected but nobody has said anything",
-    pickedUp: "They have picked up the phone but have not spoken yet. Say a short, natural hello now, then wait for them to speak", answered: "They have picked up the phone and spoken. Reply to them now" },
+  cues: { wrapUp: "You have to go to a meeting now. Politely say so and end the call", giveUp: "Still nobody answers. Say you will call back another time, and goodbye", nobody: "The call is connected but nobody has said anything" },
   async prepare(c) { c.ring = await tone(c, c.scenario.partnerLeads ? "incoming" : "ringback", true); },
   /** 受けるときは応答を待ち、かけるときは呼び出し音のあとに相手が出る。 */
   enter(c, talk, giveUp) {
@@ -53,8 +52,7 @@ export const phone = {
     part(phone, ".timer").hidden = part(phone, ".memo").hidden = $("talking").hidden = $("tools").hidden = false;
     press(phone, "memo", true);
     $("ringing").hidden = true;
-    if (c.scenario.partnerLeads) return;   // 受けるときは自分がすぐ話すので、つながった音は鳴らさない（マイクが拾って、自分の声と間違える）
-    c.live.direct("The phone rang and you have just picked it up. Say your short phone greeting now");
+    if (!c.scenario.partnerLeads) c.live.direct("The phone rang and you have just picked it up. Say your short phone greeting now");
     (await tone(c, "connect")).start();
   },
   draw(c, seconds, level) {

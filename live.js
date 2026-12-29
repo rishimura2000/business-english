@@ -21,10 +21,8 @@ export function explain(code, reason) {
 
 /** 相手の声。電話では高い音と低い音を削り、会議ではほぼそのまま流す。 */
 export class Voice {
-  /** lead は、話し始めにためておく秒数。長いほど、届くのが遅れても途切れにくい。 */
-  constructor(context, [low, high], lead = 0.06) {
+  constructor(context, [low, high]) {
     this.context = context;
-    this.lead = lead;
     this.end = 0;
     this.playing = new Set();
     this.input = new BiquadFilterNode(context, { type: "highpass", frequency: low });
@@ -45,9 +43,7 @@ export class Voice {
     buffer.copyToChannel(samples, 0);
     const source = new AudioBufferSourceNode(this.context, { buffer });
     source.connect(this.input);
-    const now = this.context.currentTime, late = now - this.end;
-    if (this.end && late > 0 && late < 0.5) this.lead = Math.min(0.5, this.lead * 1.5);   // 話の途中で足りなくなったら、次からは多めにためる
-    const at = late > 0 ? now + this.lead : this.end;
+    const at = Math.max(this.end, this.context.currentTime + 0.06);
     source.start(at);
     this.end = at + buffer.duration;
     this.playing.add(source);
