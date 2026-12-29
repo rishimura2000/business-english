@@ -49,7 +49,8 @@ export const phone = {
     $("callState").textContent = "通話中";
     part(phone, "[data-do=hold]").textContent = "保留";
     part(phone, ".timer").textContent = "0:00";
-    part(phone, ".timer").hidden = $("talking").hidden = $("tools").hidden = false;
+    part(phone, ".timer").hidden = part(phone, ".memo").hidden = $("talking").hidden = $("tools").hidden = false;
+    press(phone, "memo", true);
     $("ringing").hidden = true;
     if (!c.scenario.partnerLeads) c.live.direct("The phone rang and you have just picked it up. Say your short phone greeting now");
     (await tone(c, "connect")).start();

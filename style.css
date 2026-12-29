@@ -167,8 +167,12 @@ input[type=password],input[type=text],textarea{display:block;width:100%;font:inh
 .start .secondary{min-height:44px;margin-bottom:8px}
 
 /* 電話と会議の切り替え */
-.mode{margin-bottom:22px}
-.mode button{font-size:17px;padding:11px 8px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:28px 0 22px}
+.mode button{display:grid;justify-items:center;align-content:center;gap:8px;min-height:132px;font-size:21px;font-weight:600;color:var(--soft);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
+.mode .icon{width:52px;height:52px}
+.mode button:hover{color:var(--ink)}
+.mode [aria-pressed=true]{color:var(--ink);background:var(--fill);box-shadow:inset 0 0 0 2.5px var(--accent)}
+.mode [aria-pressed=true] .icon{color:var(--accent)}
 
 /* 通話 */
 .call{min-height:100vh;min-height:100dvh;background:var(--page);display:flex;flex-direction:column;align-items:center;gap:22px;padding:64px 24px 44px}
@@ -181,8 +185,27 @@ input[type=password],input[type=text],textarea{display:block;width:100%;font:inh
 .avatar:has(~.memo:not([hidden])) svg{width:36px}
 .avatar svg{width:62px;fill:var(--soft)}
 .call .captions{max-width:600px;text-align:center;font-size:21px;line-height:1.5;max-height:30vh;overflow:auto}
-.call .memo{width:100%;max-width:480px;background:var(--fill);border-radius:14px;padding:18px 20px;font-size:15px}
-.call .memo-title{margin:14px 0 4px;color:var(--soft);font-size:13px}
+/* メモを出している間は、画面の高さに収めて、メモの中だけを動かす。切るボタンがいつも見えるようにするため */
+.call:has(.memo:not([hidden])){height:100vh;height:100dvh;min-height:480px;gap:14px;padding:28px 24px 24px}
+.call:has(.memo:not([hidden])) .captions{flex:none;max-height:16vh}
+.call:has(.memo:not([hidden])) .talking{gap:16px}
+.call .memo{width:100%;max-width:560px;min-height:0;overflow:auto;background:var(--fill);border-radius:14px;padding:16px 20px;font-size:15px}
+@media (max-width:520px){
+  .call:has(.memo:not([hidden])){gap:10px;padding:14px 16px 12px}
+  .call:has(.memo:not([hidden])) .avatar{display:none}
+  .call:has(.memo:not([hidden])) .who h1{font-size:21px;margin:0}
+  .call:has(.memo:not([hidden])) .who p{display:inline;font-size:14px;margin:0 5px}
+  .call:has(.memo:not([hidden])) .captions{font-size:18px}
+  .call:has(.memo:not([hidden])) .talking{gap:10px}
+  .call:has(.memo:not([hidden])) .round{gap:4px}
+  .call:has(.memo:not([hidden])) .round span{width:58px;height:58px}
+  .call .memo{padding:12px 16px;font-size:14px;line-height:1.6}
+  .call .memo h2{margin-top:10px}
+}
+.memo h2{font-size:13px;color:var(--soft);margin:16px 0 4px}
+.memo h2:first-child{margin-top:0}
+.memo-goal{font-weight:600}
+.memo li{margin-bottom:4px}
 .buttons{display:flex;justify-content:center;gap:12px}
 .two{gap:96px;margin-top:auto}
 .talking{margin-top:auto;display:grid;justify-items:center;gap:32px}
@@ -217,9 +240,6 @@ input[type=password],input[type=text],textarea{display:block;width:100%;font:inh
 .room .captions{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);width:min(620px,92%);max-height:34%;overflow:auto;background:#13201ee6;color:#fff;border-radius:12px;padding:12px 18px;font-size:18px;line-height:1.5;text-align:center}
 .room .captions:empty{display:none}
 .room .memo{width:330px;flex:none;border:1px solid var(--line);border-radius:20px;padding:20px;font-size:15px;overflow:auto;max-height:calc(100dvh - 190px)}
-.room .memo h2{font-size:13px;color:var(--soft);margin:20px 0 6px}
-.room .memo h2:first-child{margin-top:0}
-.room .memo li{margin-bottom:6px}
 .agenda{list-style:none;margin:0;padding:0}
 .agenda button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;width:100%;text-align:left;background:var(--fill);border-radius:12px;padding:10px 12px}
 .agenda .icon{grid-row:1/3;align-self:center;border:1.5px solid var(--soft);border-radius:50%;padding:2px;color:transparent}
@@ -303,6 +323,8 @@ mark.good{background:var(--good-bg)}
 .item .better::before{content:"→";position:absolute;left:0;color:var(--soft);font-weight:400}
 .item details{margin-top:4px}.item summary{font-weight:400;font-size:13px;color:var(--soft)}
 .ending{display:grid;gap:12px;margin-top:44px}
+.breakdown{margin-top:32px;border-bottom:1px solid var(--line)}
+.breakdown summary{padding:17px 0;font-size:17px}
 details{margin-top:40px}
 summary{cursor:pointer;font-weight:600}
 details>:last-child{margin-top:12px}

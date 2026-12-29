@@ -52,7 +52,7 @@
   <div>
     <section id="pep" class="pep"></section>
     <section id="goals" class="goals" aria-label="目標" hidden></section>
-    <div id="mode" class="segments mode" role="group" aria-label="練習するもの"></div>
+    <div id="mode" class="mode" role="group" aria-label="練習するもの"></div>
     <div id="freeCall" class="tiles"></div>
     <h2 id="workTitle" class="eyebrow next"></h2>
     <div id="workCalls" class="tiles"></div>
@@ -163,8 +163,12 @@
   </div>
   <div id="avatar" class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.4-8 5.4V21h16v-1.6c0-3-3.6-5.4-8-5.4Z"/></svg></div>
   <p class="captions" aria-live="off" hidden></p>
-  <div class="memo" hidden><p>目的：<span class="memo-goal"></span></p><ul class="memo-notes"></ul>
-    <p class="memo-title">今回のターゲット</p><ul class="memo-targets"></ul></div>
+  <div class="memo" tabindex="0" role="region" aria-label="メモ" hidden>
+    <h2>状況</h2><p class="memo-situation"></p>
+    <h2>目的</h2><p class="memo-goal"></p>
+    <h2>ターゲットフレーズ</h2><ul class="memo-targets"></ul>
+    <h2>手元のメモ</h2><ul class="memo-notes"></ul>
+  </div>
   <div id="ringing" class="buttons two" hidden>
     <button id="decline" class="round red"><span><svg class="down" aria-hidden="true"><use href="#phone"/></svg></span>拒否</button>
     <button id="answer" class="round green"><span><svg aria-hidden="true"><use href="#phone"/></svg></span>応答</button>
@@ -192,16 +196,17 @@
       <p class="captions" aria-live="off" hidden></p>
     </div>
     <aside class="memo">
-      <h2>議題</h2><ol id="agenda" class="agenda"></ol>
+      <h2>状況</h2><p class="memo-situation"></p>
       <h2>目的</h2><p class="memo-goal"></p>
+      <h2>ターゲットフレーズ</h2><ul class="memo-targets"></ul>
+      <h2>議題</h2><ol id="agenda" class="agenda"></ol>
       <h2>手元のメモ</h2><ul class="memo-notes"></ul>
-      <h2>使いたいフレーズ</h2><ul class="memo-targets"></ul>
     </aside>
   </div>
   <div class="dock">
     <button data-do="mute" class="pill" aria-pressed="false">ミュート</button>
     <button data-do="captions" class="pill" aria-pressed="false">字幕</button>
-    <button data-do="memo" class="pill" aria-pressed="true">議題・メモ</button>
+    <button data-do="memo" class="pill" aria-pressed="true">メモ・議題</button>
     <button data-do="leave" class="pill leave">退出する</button>
   </div>
 </main>

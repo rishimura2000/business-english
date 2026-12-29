@@ -322,7 +322,7 @@ function turnTo(scenario, partnerLeads) {
   $("castWay").replaceChildren(icon(mode.way));
   $("castMe").textContent = chosen.me;
   $("castPartner").textContent = chosen.partner;
-  $("situation").textContent = chosen.situation;
+  $("situation").textContent = part(mode.stage, ".memo-situation").textContent = chosen.situation;
   $("aim").textContent = part(mode.stage, ".memo-goal").textContent = chosen.aim;
   $("briefAgenda").replaceChildren(...(chosen.agenda ?? []).map(agendaItem));
   $("steps").replaceChildren(...chosen.steps.map(s => el("li", s)));
@@ -378,6 +378,7 @@ async function begin() {
   labelBegin(true);
   const pace = picked("pace"), setting = choose(picked("accent"), picked("place"), mode.kind);
   const topic = !$("topicBox").hidden ? $("topic").value.trim().replace(/[<>]/g, "") : "";
+  part(mode.stage, ".memo-situation").textContent = topic ? `話題：${topic}` : chosen.situation;
   const { stage } = mode, limit = mode === MODES.meeting ? Number(picked("length")) * 60 : 300;
   const c = call = { ...mode.makeCall(chosen, pace, topic, work.summary(), setting), mode, stage, limit, flow: new Flow(), id: crypto.randomUUID(), key, phase: "connecting", muted: false, floor: 0.01, nudges: 0 };
   try {
@@ -630,7 +631,12 @@ function render(r, c, isQuick, isWaiting) {
   // 点数 → 理由 → 良くするコツ → ターゲット → 会話の記録、の順に見せる。
   const cheer = el("p", motivation.afterCall(c.id), "cheer");
   cheer.hidden = isWaiting;
-  $("feedback").replaceChildren(top, points, cheer, gain, section("採点の内訳と理由", ...rows),
+  const breakdown = el("details", "", "fold breakdown"), label = el("summary"), list = el("div");
+  breakdown.open = !$("feedback").hidden && Boolean($("feedback").querySelector(".breakdown")?.open);   // 採点し直しても、開いたままにする
+  label.append(icon("check"), "採点の内訳と理由", el("span", `${r.total} / 100`, "now"));
+  list.append(...rows);
+  breakdown.append(label, list);
+  $("feedback").replaceChildren(top, points, cheer, gain, breakdown,
     section(`もっと良い${c.mode.name}にするコツ`, ...r.tips.map(tipItem), ...(remarks.length ? [el("h3", "言い直してみる"), ...remarks.map(m => remarkItem(m, growth.KINDS[m.kind].title))] : [])),
     targetResult(c));
   $("feedback").hidden = false;
