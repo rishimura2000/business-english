@@ -489,6 +489,8 @@ function talk(c) {
   c.phase = "talking";
   c.startedAt = c.quietSince = performance.now();
   c.isPartnerFirst = c.mode === MODES.meeting || !c.scenario.partnerLeads;   // かかってきた電話だけは、自分が先に話す
+  c.isOpening = !c.isPartnerFirst;
+  c.speaker.resume(); c.listener.resume();   // iPhone で音やマイクが止まっていたら、ボタンを押したここで動かし直す
   if (c.noise) c.stopNoise = noise.play(c.speaker, c.noise, c.setting.place, c.voice.line);
   c.tick = setInterval(() => tick(c), 100);
   c.stage.start(c);
@@ -526,6 +528,16 @@ function tick(c) {
   }
 
   const quiet = (now - c.quietSince) / 1000;
+  // 電話に出た直後は、長く黙ったままにしない。自分が話さなければ相手から声をかけ、話したのに返事がなければ、もう一度うながす。
+  if (c.isOpening) {
+    if (c.voice.busy || turn?.partner) c.isOpening = false;
+    else if (quiet > (c.hasSpoken ? 3 : 1.2)) {
+      c.isOpening = false;
+      c.quietSince = now;
+      c.live.direct(c.hasSpoken ? c.stage.cues.answered : c.stage.cues.pickedUp);
+      return;
+    }
+  }
   if (turn?.done && /\b(good ?bye|bye)\b[^a-z]*$/i.test(turn.partner)) {
     if (quiet > silence) finish(c, ended.left);
   } else if (quiet > (c.hasSpoken || c.nudges ? silence : first)) {
