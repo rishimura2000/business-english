@@ -338,8 +338,10 @@ mark.good{background:var(--good-bg)}
 .item .better::before{content:"→";position:absolute;left:0;color:var(--soft);font-weight:400}
 .item details{margin-top:4px}.item summary{font-weight:400;font-size:13px;color:var(--soft)}
 .ending{display:grid;gap:12px;margin-top:44px}
-.breakdown{margin-top:32px;border-bottom:1px solid var(--line)}
-.breakdown summary{padding:17px 0;font-size:17px}
+.wide-fold>summary{padding:17px 0;font-size:17px}#recordTitle{margin-right:auto}
+.breakdown{margin-top:32px}.breakdown,#record{border-bottom:1px solid var(--line)}
+#feedback .targets,#feedback[hidden]+#record{margin-top:32px}
+#feedback .item :is(small,summary,details p){color:var(--ink)}
 details{margin-top:40px}
 summary{cursor:pointer;font-weight:600}
 details>:last-child{margin-top:12px}

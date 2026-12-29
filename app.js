@@ -7,7 +7,7 @@ import { quickRaw } from "./quick.js";
 import * as growth from "./growth.js";
 import { el, markSpeech, markSaid, markBetter, markMissing, markCore, remarkItem, hasSaid } from "./marks.js";
 import * as work from "./work.js";
-import { icon, ring, radar, more, bars } from "./visuals.js";
+import { icon, ring, radar, bars } from "./visuals.js";
 import { choose, placesOf } from "./partner.js";
 import { character } from "./character.js";
 import * as habits from "./habits.js";
@@ -664,7 +664,7 @@ function render(r, c, isQuick) {
   });
   // 点数 → 理由 → 良くするコツ → ターゲット → 会話の記録、の順に見せる。
   const cheer = el("p", motivation.afterCall(c.id), "cheer");
-  const breakdown = el("details", "", "fold breakdown"), label = el("summary"), list = el("div");
+  const breakdown = el("details", "", "fold wide-fold breakdown"), label = el("summary"), list = el("div");
   label.append(icon("check"), "採点の内訳と理由", el("span", `${r.total} / 100`, "now"));
   list.append(...rows);
   if (c.took && !isQuick) {
@@ -673,7 +673,8 @@ function render(r, c, isQuick) {
   }
   breakdown.append(label, list);
   $("feedback").replaceChildren(top, points, cheer, gain, breakdown,
-    section(`もっと良い${c.mode.name}にするコツ`, ...r.tips.map(tipItem), ...(remarks.length ? [el("h3", "言い直してみる"), ...remarks.map(m => remarkItem(m, growth.KINDS[m.kind].title))] : [])),
+    section(`もっと良い${c.mode.name}にするコツ`, ...r.tips.map(tipItem)),
+    ...(remarks.length ? [section("修正したい部分", ...remarks.map(m => remarkItem(m, growth.KINDS[m.kind].title)))] : []),
     targetResult(c));
   $("feedback").hidden = false;
 }
@@ -697,9 +698,11 @@ function reasonItem({ title, minus, score, isFull, quote, better, text }) {
 /** ターゲットのフレーズを使えたかどうか。 */
 function targetResult(c) {
   const speech = c.turns.map(t => t.user).join(" "), phrases = c.mode.targets(c.scenario, c.setting.isHard).map(p => [p, hasSaid(speech, p.cores)]);
-  const list = el("ol"), box = more(`今回のターゲット　合格 ${phrases.filter(([, isUsed]) => isUsed).length} / ${phrases.length}`, el("p", "色の付いた部分を言えていれば合格です。", "note"), list);
+  const list = el("ol"), box = el("details", "", "fold wide-fold targets"), label = el("summary"), body = el("div");
+  label.append(icon("target"), "今回のターゲット", el("span", `合格 ${phrases.filter(([, isUsed]) => isUsed).length} / ${phrases.length}`, "now"));
+  body.append(el("p", "色の付いた部分を言えていれば合格です。", "note"), list);
+  box.append(label, body);
   list.append(...phrases.map(([p, isUsed]) => targetItem(p, isUsed)));
-  box.className = "targets";
   return box;
 }
 
@@ -980,7 +983,7 @@ function drawEffort() {
   $("effort").replaceChildren(streak, units, nav, ...(now.calls ? [el("p", `練習の回数　${split(days.flatMap(d => d.calls))}`, "note"), chart] : [el("p", `${isWeek ? "この週" : "この月"}の練習は${view.back ? "ありません" : "、まだありません"}。`, "soft empty")]), tiles);
 }
 
-/** 伸ばしたい表現。 */
+/** レベルアップのための表現。 */
 function drawLanguage() {
   const s = habits.study();
   advising.isTouched = false;
@@ -989,9 +992,9 @@ function drawLanguage() {
 }
 $("shapes").onclick = () => { advising.isTouched = true; };
 
-/** 言いかえと、まだ使えていない表現。3つずつ、1つ1行にして、開くと声に出して練習できる。 */
+/** 言い換えと、まだ使えていない表現。4つずつ、1つ1行にして、開くと声に出して練習できる。 */
 function drawShapes({ structures }) {
-  const next = structures.filter(g => g.count < 3).slice(0, 3), swaps = habits.swaps(), parts = [];
+  const next = structures.filter(g => g.count < 3).slice(0, 4), swaps = habits.swaps(), parts = [];
   const row = (name, side, english, notes, others = []) => {
     const d = el("details", "", "fix"), head = el("summary", "", "shape-row"), body = el("div", "", "fix-body"), better = el("p", "", "shape-english");
     better.append(markCore(english));
@@ -1006,9 +1009,9 @@ function drawShapes({ structures }) {
     d.append(head, body);
     return d;
   };
-  if (swaps.length) parts.push(el("h3", "言いかえてみよう"), ...swaps.map(u => row([el("s", u.habit), el("b", u.phrase)], u.count ? `${u.count}回使用` : "", u.better, [u.japanese, u.why], u.others)));
-  if (next.length) parts.push(el("h3", "次に使いたい表現"), ...next.map(g => row([el("b", g.name)], g.count ? `${g.count}回` : "未使用", g.english, [g.japanese, g.when])));
-  $("shapesNow").textContent = `言いかえ${swaps.length}・使いたい表現${next.length}`;
+  if (swaps.length) parts.push(el("h3", "言い換えてみよう"), ...swaps.map(u => row([el("s", u.habit), el("b", u.phrase)], u.count ? `${u.count}回使用` : "", u.better, [u.japanese, u.why], u.others)));
+  if (next.length) parts.push(el("h3", "意識して使ってみよう"), ...next.map(g => row([el("b", g.name)], g.count ? `${g.count}回` : "未使用", g.english, [g.japanese, g.when])));
+  $("shapesNow").textContent = `${swaps.length + next.length}個`;
   $("shapes").replaceChildren(...parts);
 }
 

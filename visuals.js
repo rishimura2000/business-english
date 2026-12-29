@@ -56,11 +56,3 @@ export function bars(items) {
   box.setAttribute("aria-label", items.filter(i => i.value).map(i => i.title).join("、") || "記録はありません");
   return box;
 }
-
-/** 押すと開く説明。 */
-export function more(title, ...content) {
-  const d = el("details"), body = el("div");
-  body.append(...content);
-  d.append(el("summary", title), body);
-  return d;
-}
