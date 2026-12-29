@@ -43,6 +43,9 @@ export class Voice {
     if (!samples.length) return;
     const buffer = this.context.createBuffer(1, samples.length, rate);
     buffer.copyToChannel(samples, 0);
+    this.play(buffer);
+  }
+  play(buffer) {
     const source = new AudioBufferSourceNode(this.context, { buffer });
     source.connect(this.input);
     const now = this.context.currentTime, late = now - this.end;
@@ -53,6 +56,8 @@ export class Voice {
     this.playing.add(source);
     source.onended = () => this.playing.delete(source);
   }
+  /** 止まった音の出口から、まだ流し終えていない声を引き継ぐ。 */
+  take(other) { for (const { buffer } of other.playing) this.play(buffer); }
   stop() {
     for (const source of this.playing) source.stop();
     this.playing.clear();

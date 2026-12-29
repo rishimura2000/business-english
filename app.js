@@ -436,7 +436,6 @@ async function begin() {
     c.speaker = new AudioContext();
     c.speaker.resume();
     c.stream = await openMic();
-    c.speaker.resume();   // iPhone では、マイクを使い始めると音の出口が止まることがある
     c.listener = new AudioContext({ sampleRate: 16000 });
     c.listener.resume();
     await c.listener.audioWorklet.addModule("mic.js");
@@ -481,7 +480,30 @@ function enter(c) {
   part(c.stage, ".captions").textContent = "";
   drawAgenda();
   show(c.stage.page);
+  watchSound(c);
   c.stage.enter(c, () => talk(c), message => { if (c.phase !== "waiting") return; release(c); backToBrief(message); });
+}
+/** iPhone では、音の出口が止まったまま戻らないことがある。止まっているときだけ、動かし直し、だめなら作り直す。 */
+function watchSound(c) {
+  let last = -1, stuck = 0, left = 3;
+  c.watch = setInterval(async () => {
+    const { currentTime } = c.speaker;
+    if (currentTime !== last || document.hidden) { last = currentTime; stuck = 0; return; }
+    stuck++;
+    if (stuck < 3) { c.speaker.resume().catch(() => {}); return; }
+    if (!left--) { clearInterval(c.watch); return; }
+    stuck = 0; last = -1;
+    const old = c.speaker, { voice } = c;
+    c.speaker = new AudioContext();
+    c.speaker.resume().catch(() => {});
+    c.voice = new Voice(c.speaker, c.stage.voice, voice.lead);
+    c.voice.take(voice);   // まだ流していない声を引き継ぐ
+    if (c.stopNoise) { c.stopNoise(); c.stopNoise = noise.play(c.speaker, c.noise, c.setting.place, c.voice.line); }
+    old.close().catch(() => {});
+    if (c.phase !== "waiting" || !c.ring) return;
+    await c.stage.prepare(c);
+    if (c.phase === "waiting") c.ring.start();
+  }, 400);
 }
 function talk(c) {
   if (c.phase !== "waiting") return;
@@ -490,7 +512,6 @@ function talk(c) {
   c.startedAt = c.quietSince = performance.now();
   c.isPartnerFirst = c.mode === MODES.meeting || !c.scenario.partnerLeads;   // かかってきた電話だけは、自分が先に話す
   c.isOpening = !c.isPartnerFirst;
-  c.speaker.resume(); c.listener.resume();   // iPhone で音やマイクが止まっていたら、ボタンを押したここで動かし直す
   if (c.noise) c.stopNoise = noise.play(c.speaker, c.noise, c.setting.place, c.voice.line);
   c.tick = setInterval(() => tick(c), 100);
   c.stage.start(c);
@@ -605,6 +626,7 @@ async function finish(c, why) {
 function release(c) {
   c.phase = "over";
   clearInterval(c.tick);
+  clearInterval(c.watch);
   clearTimeout(c.waiting);
   if (c.speaker?.state !== "closed") c.stopNoise?.();
   c.stopNoise = null;
