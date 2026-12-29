@@ -87,8 +87,12 @@ function openSettings(lead = "", then = null) {
   $("notify").checked = plan.notify && motivation.canNotify && Notification.permission === "granted";
   $("notifyState").textContent = "";
   $("backupState").replaceChildren();
+  for (const fold of document.querySelectorAll("#settings .fold")) fold.open = false;
+  $("keySettings").open = !$("key").value.trim();   // キーがないと練習できないので、入れる所を見せておく
   show("settings");
 }
+// 閉じたトグルの中に直す所があると、保存を押しても何も起きないように見えるので、開いて見せる
+$("settingsForm").addEventListener("invalid", event => { const fold = event.target.closest(".fold"); if (fold) fold.open = true; }, true);
 const keepPlan = () => motivation.setPlan({ dream: $("dream").value.trim(), until: $("until").value, level: Number($("goalLevel").value), score: Number($("goalScore").value), goal: Number($("goal").value), time: $("time").value || motivation.plan().time, weekdays: $("weekdays").checked, notify: $("notify").checked, isSet: true });
 $("notify").onchange = async () => {
   if (!$("notify").checked) return;
