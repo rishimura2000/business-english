@@ -129,7 +129,7 @@
     <section id="deck" aria-live="polite" hidden></section>
     <details id="reviewAll" hidden><summary>一覧で見る</summary><div id="reviewList"></div></details>
   </div>
-  <aside id="trend" aria-label="よくある間違い" hidden></aside>
+  <aside id="trend" aria-label="観点ごとの点" hidden></aside>
   <div class="ending"><button class="secondary to-home">ホームに戻る</button></div>
 </main>
 
@@ -140,13 +140,21 @@
   <div class="ending"><button class="secondary to-home">ホームに戻る</button></div>
 </main>
 
+<main id="drill" class="page" hidden>
+  <p class="soft">よくある間違いの練習</p>
+  <h1 id="drillTitle"></h1>
+  <p id="drillTip"></p>
+  <section id="drillCard" aria-live="polite"></section>
+  <div class="ending"><button id="drillBack" class="secondary">サマリーに戻る</button></div>
+</main>
+
 <main id="trends" class="page review summary-page" hidden>
   <div>
     <h1>サマリー</h1>
     <div class="folds">
       <details class="fold" open><summary><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>取り組み<span id="effortNow" class="now"></span></summary><div id="effort"></div></details>
-      <details class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-length"/></svg>伸ばしたい文の組み立て方<span id="shapesNow" class="now"></span></summary><div id="shapes"></div></details>
-      <details class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>よく使う単語・フレーズ<span id="wordsNow" class="now"></span></summary><div id="wordsUsed"></div></details>
+      <details class="fold" open><summary><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>よくある間違い<span id="habitsNow" class="now"></span></summary><div id="habits"></div></details>
+      <details class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-length"/></svg>伸ばしたい表現<span id="shapesNow" class="now"></span></summary><div id="shapes"></div></details>
     </div>
   </div>
   <aside class="advice" aria-labelledby="adviceTitle">

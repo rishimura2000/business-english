@@ -190,6 +190,16 @@ input[type=password],input[type=text],textarea{display:block;width:100%;font:inh
 .call:has(.memo:not([hidden])) .captions{flex:none;max-height:16vh}
 .call:has(.memo:not([hidden])) .talking{gap:16px}
 .call .memo{width:100%;max-width:560px;min-height:0;overflow:auto;background:var(--fill);border-radius:14px;padding:16px 20px;font-size:15px}
+/* 広い画面では、会議と同じように、メモを右に出す */
+@media (min-width:821px){
+  .call:has(.memo:not([hidden])){display:grid;grid-template:auto auto 1fr auto/minmax(0,1fr) 330px;justify-items:center;gap:22px 24px;max-width:1240px;margin:0 auto;padding:44px 24px 32px}
+  .call:has(.memo:not([hidden]))>:not(.memo){grid-column:1}
+  .call:has(.memo:not([hidden])) .talking{grid-row:4;gap:28px}
+  .call:has(.memo:not([hidden])) .captions{max-height:100%;min-height:0}
+  .call .memo{grid-column:2;grid-row:1/5;align-self:stretch;background:none;border:1px solid var(--line);border-radius:20px;padding:20px}
+  .call .avatar:has(~.memo:not([hidden])){width:132px;height:132px;margin:20px 0}
+  .call .avatar:has(~.memo:not([hidden])) svg{width:62px}
+}
 @media (max-width:520px){
   .call:has(.memo:not([hidden])){gap:10px;padding:14px 16px 12px}
   .call:has(.memo:not([hidden])) .avatar{display:none}
@@ -357,11 +367,10 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .stats.four{grid-template-columns:repeat(4,1fr)}
 .stats.four div{padding:14px 8px}
 .stats.four>div>small{color:var(--soft);font-size:12px}
-.used-words .notes li{display:flex;gap:8px;align-items:baseline;padding:6px 12px}
-.used-words small{color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
 .folds{margin-top:20px;border-bottom:1px solid var(--line)}
+.folds .now{max-width:42%}
 .folds .fold summary{padding:17px 0;font-size:17px}
-.folds h3:first-child,.folds .note+.used-words h3{margin-top:14px}
+.folds h3:first-child{margin-top:14px}
 .meter+h3{margin-top:26px}
 #advice .steps li{font-size:16px;padding-top:4px;padding-bottom:6px}
 #advice .primary,#advice .secondary{margin-top:14px}
@@ -371,13 +380,14 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .review .ending{grid-column:1}
 #trend{background:var(--fill);border-radius:18px;padding:20px}
 #trend h2{margin-bottom:2px}
-#trend .bar{background:var(--line)}
-#trend h3{margin:20px 0 10px}
-#trend .tip-line{margin-top:12px}
-.habit{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:4px 10px;padding:8px 0}
-.habit i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--page);display:grid;place-items:center;font-weight:600;font-size:13px}
+.habit{display:grid;grid-template-columns:26px 1fr auto auto;align-items:center;gap:4px 14px;padding:8px 0}
+.habit i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-weight:600;font-size:13px}
 .habit b{font-weight:600}.habit span{font-variant-numeric:tabular-nums;color:var(--soft)}
-.habit .bar{grid-column:2/4}
+.habit .bar{grid-column:2/-1}
+#drillTip{margin-top:10px}
+.page #drillCard{margin-top:24px}
+.scene{margin-top:8px;color:var(--soft)}
+#drill .flash .tag.right{margin-top:20px}
 .habit .bar i{display:block;width:var(--part);height:100%;border-radius:2px;background:var(--accent)}
 .habit:first-of-type>i{background:var(--bad);color:var(--page)}
 .habit:first-of-type b{font-size:19px;color:var(--bad)}
@@ -419,7 +429,7 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .week-goal{width:100%}.week-goal p{font-size:14px;margin-bottom:6px}
 .cheer{font-weight:600;color:var(--accent);margin-top:20px}
 #quickCard{margin-top:20px}
-.flash>.primary{margin-top:18px}
+.flash>.primary,#drillCard .flash .primary{margin-top:18px}
 #goalSettings select,#goalSettings [type=date],#remindSettings [type=time]{font:inherit;color:inherit;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--page)}
 #remindSettings .secondary{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px}
 

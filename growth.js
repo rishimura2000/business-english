@@ -86,6 +86,13 @@ export function answer(remark, isRight) {
   return reviews[key] >= MASTERED;
 }
 
+/** よくある間違いの練習を1問した。経験値は付かないが、練習した日に数える。 */
+export function practised() {
+  const day = dayOf(Date.now());
+  days[day] = (days[day] ?? 0) + 1;
+  store("days", days);
+}
+
 /** 1分練習を終えた。経験値が付くのは1日1回。付いたら true。 */
 export function finishQuick() {
   const day = dayOf(Date.now()), isFirst = !quick[day];
@@ -122,7 +129,7 @@ export function analysis() {
   }).filter(p => p.percent !== null);
   // よくある間違いの順位。前の版の記録と仮の採点は細かい種類がないので、大きな種類で数える。
   const groups = Map.groupBy(remarks, r => r.point ?? KINDS[r.kind].title);
-  const habits = [...groups].map(([title, list]) => ({ title, count: list.length, example: list.at(-1), tip: KINDS[list.at(-1).kind].tip })).sort((a, b) => b.count - a.count);
+  const habits = [...groups].map(([title, list]) => ({ title, count: list.length, list, tip: KINDS[list.at(-1).kind].tip })).sort((a, b) => b.count - a.count);
   return { calls: recent.length, kinds, parts, habits, total: remarks.length };
 }
 
@@ -130,15 +137,11 @@ export function analysis() {
 /** 日付を days 日ずらす。 */
 const shift = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 
-/** 続けて練習した日数。電話・会議か、復習か1分練習をした日を数える。今日がまだでも、昨日までの分は残る。土日は、休んでも途切れない。 */
+/** 続けて練習した日数。電話・会議か、復習か1分練習をした日を数える。今日がまだでも、昨日までの分は残る。土日も平日と同じに数える。 */
 export function streak() {
   const active = new Set([...records.map(r => dayOf(r.at)), ...Object.keys(days), ...Object.keys(quick)]), today = new Date(), isDone = active.has(dayOf(today));
-  /** その日より前で、最後に練習した日。平日を1日でも休んでいれば null。 */
-  const previous = date => {
-    let d = shift(date, -1);
-    while (!active.has(dayOf(d)) && d.getDay() % 6 === 0) d = shift(d, -1);
-    return active.has(dayOf(d)) ? d : null;
-  };
+  /** 前の日。その日に練習していなければ null。 */
+  const previous = date => { const d = shift(date, -1); return active.has(dayOf(d)) ? d : null; };
   const runs = new Map();   // 日付ごとの、その日までの連続日数
   for (const day of [...active].sort()) {
     const [y, m, d] = day.split("-").map(Number), before = previous(new Date(y, m - 1, d));
