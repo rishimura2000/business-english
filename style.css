@@ -365,8 +365,6 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .bars .today small{color:var(--ink);font-weight:600}
 .bars.many span{font-size:11px}
 .meter+h3{margin-top:26px}
-#advice .steps li{font-size:16px;padding-top:4px;padding-bottom:6px}
-#advice .primary,#advice .secondary{margin-top:14px}
 
 /* 復習 */
 .review{max-width:1000px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:0 56px;align-items:start}
@@ -458,6 +456,11 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .fix-body h3{margin:16px 0 6px}
 .drill .flash .primary,.drill .flash>.secondary{margin-top:10px}
 .summary-page{display:block;max-width:760px}
+.summary-page.with-side{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0 32px;max-width:1120px;align-items:stretch}
+.side-box{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--page)}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.side-head b{font-size:17px;font-weight:600}
+.side-box .flash{border:0;padding:0}
 .summary-page section{margin-top:24px}
 .summary-page h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0}
 .summary-page h2 .icon{margin:0}
@@ -467,17 +470,6 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .stats.four{grid-template-columns:repeat(4,1fr)}
 .stats.four div{padding:14px 8px}
 .stats.four>div>small{color:var(--soft);font-size:12px}
-.advice{background:var(--fill);border-radius:18px;padding:16px 20px}
-.advice h2 .icon{color:var(--accent)}
-.advice h3{margin:14px 0 4px}
-.strong-weak{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
-.strong-weak ul{list-style:none;margin:0;padding:0;font-size:17px;font-weight:600}
-.strong-weak li{padding:3px 0 3px 24px;position:relative}
-.strong-weak li::before{content:"✓";position:absolute;left:0;color:var(--accent)}
-.strong-weak .weak li::before{content:"!";left:6px;color:var(--bad)}
-.advice .strong h3{color:var(--accent)}.advice .weak h3{color:var(--bad)}
-.advice .steps li{font-weight:600}
-.advice .example{font-weight:400;color:var(--soft);margin-left:12px}
 .folds h3{margin:18px 0 6px}#shapes>h3:first-child{margin-top:0}
 .folds{margin-top:20px;border-bottom:1px solid var(--line)}
 .folds .fold>summary{padding:17px 0;font-size:17px}
@@ -489,7 +481,6 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
 .shape-row b{font-weight:600}.shape-row span{margin-left:auto;font-weight:400;font-size:14px;color:var(--soft);text-align:right}
 #shapes .fix-body{padding:0 0 14px}
 #shapes .pair{gap:8px;margin-top:10px}#shapes .speak{min-height:44px;font-size:14px}
-.shape-said{color:var(--soft)}
 .shape-english{font-size:17px;font-weight:600;line-height:1.5}
 .voice-note{margin-top:8px}
 .waiting{opacity:.6}
@@ -518,13 +509,12 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
   .level .streak{grid-column:1/-1;grid-row:3}
   .level .phrases{grid-column:1/-1;grid-row:4}
   .review{grid-template-columns:minmax(0,1fr);gap:32px}
+  .summary-page.with-side{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:520px){
   .fix>.fix-body{padding-left:0}
-  .strong-weak{grid-template-columns:minmax(0,1fr)}
   .stats.four{grid-template-columns:1fr 1fr}
   .shape-row s{flex:none;max-width:45%}.shape-row s~span{display:none}.shape-row:has(s)::after{margin-left:auto}
-  .advice .example{display:block;margin-left:0}
   .how li{grid-template-columns:1fr;gap:2px}
   .call .pill{min-width:0;padding:12px}
   .top{flex-wrap:wrap;gap:6px;padding:14px 12px}

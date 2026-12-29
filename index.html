@@ -141,20 +141,24 @@
 </main>
 
 <main id="trends" class="page review summary-page" hidden>
+  <div>
   <h1>サマリー</h1>
   <section aria-labelledby="effortTitle">
     <h2 id="effortTitle"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>取り組み</h2>
     <div id="effort"></div>
-  </section>
-  <section class="advice" aria-labelledby="adviceTitle">
-    <h2 id="adviceTitle"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>あなたの今の英語力<span id="adviceNow" class="now" role="status"></span></h2>
-    <div id="advice"></div>
   </section>
   <div class="folds">
     <details class="fold" open><summary><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>よくある間違い<span id="habitsNow" class="now"></span></summary><div id="habits"></div></details>
     <details class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-length"/></svg>伸ばしたい表現<span id="shapesNow" class="now"></span></summary><div id="shapes"></div></details>
   </div>
   <div class="ending"><button class="secondary to-home">ホームに戻る</button></div>
+  </div>
+  <aside id="side" aria-labelledby="sideTitle" hidden>
+    <div class="side-box">
+      <p class="side-head"><b id="sideTitle"></b><button id="sideClose" class="link">閉じる</button></p>
+      <div id="sideDrill" class="drill"></div>
+    </div>
+  </aside>
 </main>
 
 <main id="call" class="call" hidden>
