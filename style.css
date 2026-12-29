@@ -337,6 +337,8 @@ mark.good{background:var(--good-bg)}
 .item .better::before{content:"→";position:absolute;left:0;color:var(--soft);font-weight:400}
 .item details{margin-top:4px}.item summary{font-weight:400;font-size:13px;color:var(--soft)}
 .ending{display:grid;gap:12px;margin-top:44px}
+.breakdown{margin-top:32px;border-bottom:1px solid var(--line)}
+.breakdown summary{padding:17px 0;font-size:17px}
 details{margin-top:40px}
 summary{cursor:pointer;font-weight:600}
 details>:last-child{margin-top:12px}
@@ -498,24 +500,6 @@ h3{font-size:14px;font-weight:600;color:var(--soft);margin:26px 0 10px}
   .tiles{grid-template-columns:1fr 1fr}
   .tile{padding:16px;min-height:128px}
 }
-/* 言い直してみる */
-#feedback .folds{margin-top:32px}
-section:has(>.redo) h2{font-size:19px}
-.redo-head b{margin-left:auto;font-size:14px;font-weight:600;color:var(--accent)}
-.redo-count{float:right;font-size:14px;font-weight:400;line-height:2;color:var(--soft);font-variant-numeric:tabular-nums}
-.redo{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px}
-.redo li{border:1px solid var(--line);border-radius:16px;padding:18px 20px 20px}
-.redo li.right{border-color:var(--accent)}
-.redo-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.redo-head i{font-style:normal;font-size:15px;font-weight:600;width:28px;height:28px;line-height:28px;border-radius:50%;text-align:center;background:var(--fill)}
-.redo .right .redo-head i{background:var(--accent);color:var(--on-accent)}
-.redo small{display:block;color:var(--soft);font-size:13px}
-.redo .said{font-size:17px;margin:2px 0 14px}
-.redo .sentence{font-size:20px;font-weight:600;line-height:1.5}
-.redo .why{color:var(--soft);font-size:15px;margin-top:8px}
-.redo .verdict{font-weight:600;color:var(--accent);margin-top:8px}
-.redo .again{margin-top:8px}
-
 /* 判定中 */
 .judging{text-align:center;padding-top:18vh}
 .judging h1{margin-top:28px}

@@ -1,9 +1,9 @@
 // 文章の AI に頼み、決まった形（JSON）の返事をもらう。
 // 返事は届いた分から受け取る。時間切れは「全部で何秒」ではなく「届かなくなって何秒」で決めるので、長い返事でも途中で切らない。
 const MODELS = [
-  { id: "gemini-helium", usesSchema: true, canSkipThinking: true },
+  { id: "gemini-helium", usesSchema: true },
   { id: "gemini-3.8-flash", usesSchema: true },
-  { id: "gemini-3.5-flash-lite", usesSchema: false, canSkipThinking: true },
+  { id: "gemini-3.5-flash-lite", usesSchema: false },
 ];
 const FIRST = 60000, NEXT = 25000;   // 最初の文字まで・次の文字まで待つ長さ（ミリ秒）
 
@@ -28,7 +28,7 @@ export function parse(answer) {
   return JSON.parse(cut);
 }
 
-async function ask(model, key, { system, text, schema, read }, signal, isFast) {
+async function ask(model, key, { system, text, schema, read }, signal) {
   const stop = new AbortController(), quit = () => stop.abort();
   signal.addEventListener("abort", quit);
   let timer = setTimeout(quit, FIRST), answer = "", ending = "";
@@ -40,7 +40,7 @@ async function ask(model, key, { system, text, schema, read }, signal, isFast) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: "user", parts: [{ text }] }],
-        generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: isFast && model.canSkipThinking ? "MINIMAL" : "LOW" }, ...(model.usesSchema && { responseJsonSchema: schema }) },
+        generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "LOW" }, ...(model.usesSchema && { responseJsonSchema: schema }) },
       }),
     });
     if (!response.ok) {
@@ -77,11 +77,9 @@ async function ask(model, key, { system, text, schema, read }, signal, isFast) {
 
 /**
  * 1つ目の AI が wait ミリ秒たっても答えないか失敗したら、次の AI にも頼む。最初に届いた返事を使う。
- * isFast にすると、考える時間を最小にし、2つ目には一番軽い AI を使う。
  * read(raw) は返事を確かめて使う形にする。使えない返事なら例外を投げる。
  */
-export async function request(key, question, { wait = 12000, limit = 90000, isFast = false } = {}) {
-  const models = isFast ? [MODELS[0], MODELS[2], MODELS[1]] : MODELS;
+export async function request(key, question, { wait = 12000, limit = 90000 } = {}) {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), limit), failures = [];
   let step;
   try {
@@ -89,16 +87,49 @@ export async function request(key, question, { wait = 12000, limit = 90000, isFa
       let next = 0;
       const start = () => {
         clearTimeout(step);
-        if (next >= models.length) return;
-        const model = models[next++];
-        if (next < models.length) step = setTimeout(start, wait);
-        ask(model, key, question, stop.signal, isFast).then(resolve, error => {
+        if (next >= MODELS.length) return;
+        const model = MODELS[next++];
+        if (next < MODELS.length) step = setTimeout(start, wait);
+        ask(model, key, question, stop.signal).then(resolve, error => {
           failures.push(error.message);
-          if (failures.length === models.length) reject(error); else start();
+          if (failures.length === MODELS.length) reject(error); else start();
         });
       };
       start();
     });
   } catch { throw new Error(failures.join(" / ")); }
   finally { clearTimeout(timer); clearTimeout(step); stop.abort(); }
+}
+
+/**
+ * 急ぐときの頼み方。混雑で断られることが多いので、くわしい AI と軽い AI に最初から同時に頼む。
+ * patience ミリ秒まではくわしいほうを待ち、過ぎるか断られたら、先に届いている軽いほうを使う。まだどちらも届いていないのに片方が断られたら、3つ目にも頼む。
+ * 考える時間を "MINIMAL" にすると、途中で壊れた返事が来る（2026年12月に実測）ので、"LOW" のままにする。
+ * 返すもの: { value, model }
+ */
+export async function requestFast(key, question, { patience = 4000, limit = 25000 } = {}) {
+  const [spare, best, light] = MODELS, stop = new AbortController(), failures = [];
+  const timers = [setTimeout(() => stop.abort(), limit)];
+  try {
+    return await new Promise((resolve, reject) => {
+      let held = null, isWaiting = true, asked = 0;
+      const settle = () => { isWaiting = false; if (held) resolve(held); };
+      const start = model => {
+        asked++;
+        ask(model, key, question, stop.signal).then(value => {
+          held ??= { value, model: model.id };
+          if (model === best) resolve({ value, model: model.id }); else if (!isWaiting) resolve(held);
+        }, error => {
+          failures.push(error.message);
+          if (asked === 2 && !held) start(spare);
+          if (model === best) settle();
+          if (failures.length === MODELS.length) reject(error);
+        });
+      };
+      start(best);
+      start(light);
+      timers.push(setTimeout(settle, patience));
+    });
+  } catch { throw new Error(failures.join(" / ")); }
+  finally { timers.forEach(clearTimeout); stop.abort(); }
 }

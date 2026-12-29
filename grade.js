@@ -1,7 +1,7 @@
 // 会話の記録を文章の AI に渡し、項目ごとの判定をもらう。点数はこの中の決まりで計算する。
 // 早く出すため、短い4つ（内容の点・コツ・文法・言い方）に分けて、同時に頼む。
 import { KINDS, POINTS } from "./growth.js";
-import { request } from "./gemini.js";
+import { requestFast } from "./gemini.js";
 import { measure } from "./fluency.js";
 
 const EACH = 15;   // 文法・言い方・流暢さの、それぞれの満点
@@ -151,10 +151,13 @@ export async function grade(key, call, turns, quick, onPart) {
   const facts = call.answers.map(([label, value]) => `${label}: ${value}`).join("\n");
   const text = `CORRECT FACTS\n${facts}\n\nTHE OTHER PERSON\n${call.setting.label ? `Hard to hear: ${call.setting.label}` : "Easy to hear"}${call.holds ? `\nThe learner used the hold button ${call.holds} time(s).` : ""}\n\nMEASURED FLUENCY\n${measure(call.flow, turns).facts}\n\nTRANSCRIPT\n${transcriptText(turns)}`;
   const { items } = call.scenario;
+  const from = performance.now(), took = call.took ??= {};
   const results = await Promise.allSettled(Object.keys(JUDGES).filter(p => !graded[p]).map(async part => {
-    graded[part] = await request(key, { system: rulesFor[part](call.scenario), schema: schemaFor[part](items), text,
+    const { value, model } = await requestFast(key, { system: rulesFor[part](call.scenario), schema: schemaFor[part](items), text,
       read(raw) { if (!isWhole[part](raw, items)) throw new Error(); return raw; },
-    }, { wait: 2500, limit: 30000, isFast: true });
+    });
+    graded[part] = value;
+    took[part] = { seconds: (performance.now() - from) / 1000, model };
     onPart(part);
   }));
   // コツだけが届かなかったときは、採点の項目から作れるので、そのまま結果にする。
