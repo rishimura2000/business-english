@@ -320,14 +320,15 @@ function turnTo(scenario, partnerLeads) {
   chosen = mode.facing(scenario, partnerLeads);
   $("castWay").classList.toggle("back", mode === MODES.call && partnerLeads);   // 電話は、かける人から受ける人へ向かう
   $("castWay").replaceChildren(icon(mode.way));
-  $("castMe").textContent = chosen.me;
-  $("castPartner").textContent = chosen.partner;
+  $("castMe").textContent = part(mode.stage, ".memo-me").textContent = chosen.me;
+  $("castPartner").textContent = part(mode.stage, ".memo-partner").textContent = chosen.partner;
   $("situation").textContent = part(mode.stage, ".memo-situation").textContent = chosen.situation;
   $("aim").textContent = part(mode.stage, ".memo-goal").textContent = chosen.aim;
   $("briefAgenda").replaceChildren(...(chosen.agenda ?? []).map(agendaItem));
   $("steps").replaceChildren(...chosen.steps.map(s => el("li", s)));
   $("stepCount").textContent = chosen.steps.length;
-  part(mode.stage, ".memo-notes").replaceChildren(...chosen.notes.map(n => el("li", n)));
+  $("noteCount").textContent = chosen.notes.length;
+  $("notes").replaceChildren(...chosen.notes.map(n => el("li", n)));
   $("askedBox").hidden = !chosen.questions?.length;
   $("askedCount").textContent = chosen.questions?.length || "";
   $("asked").replaceChildren(...(chosen.questions ?? []).map(q => { const li = el("li", q.english); li.append(el("small", q.japanese)); return li; }));

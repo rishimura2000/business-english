@@ -168,8 +168,8 @@ input[type=password],input[type=text],textarea{display:block;width:100%;font:inh
 
 /* 電話と会議の切り替え */
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:28px 0 22px}
-.mode button{display:grid;justify-items:center;align-content:center;gap:8px;min-height:132px;font-size:21px;font-weight:600;color:var(--soft);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
-.mode .icon{width:52px;height:52px}
+.mode button{display:grid;place-content:center;align-items:center;gap:12px;grid-auto-flow:column;min-height:84px;font-size:19px;font-weight:600;color:var(--soft);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
+.mode .icon{width:34px;height:34px}
 .mode button:hover{color:var(--ink)}
 .mode [aria-pressed=true]{color:var(--ink);background:var(--fill);box-shadow:inset 0 0 0 2.5px var(--accent)}
 .mode [aria-pressed=true] .icon{color:var(--accent)}
@@ -205,6 +205,10 @@ input[type=password],input[type=text],textarea{display:block;width:100%;font:inh
 .memo h2{font-size:13px;color:var(--soft);margin:16px 0 4px}
 .memo h2:first-child{margin-top:0}
 .memo-goal{font-weight:600}
+.memo-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}
+.memo-facts dt{font-size:13px;font-weight:600;color:var(--soft);padding-top:2px}
+.memo-facts dd{margin:0}
+#notes li{margin-bottom:6px}
 .memo li{margin-bottom:4px}
 .buttons{display:flex;justify-content:center;gap:12px}
 .two{gap:96px;margin-top:auto}
