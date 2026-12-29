@@ -124,12 +124,13 @@ $("backupFile").onchange = async () => {
 };
 setInterval(() => motivation.remind(isTalking()), 30000);
 $("key").value = storage.get();
-$("remember").checked = $("key").value !== "";
+$("remember").checked = $("key").value !== "" || load("keepKey", true);   // 外したことがなければ、最初から保存する。開くたびに入れ直さなくて済むように
 $("toSettings").onclick = () => openSettings();
 $("settingsForm").onsubmit = event => {
   event.preventDefault();
   work.setProfile(Object.fromEntries(work.FIELDS.map(id => [id, $(id).value])));
   keepPlan();
+  store("keepKey", $("remember").checked);
   storage.set($("remember").checked ? $("key").value.trim() : "");
   const then = afterSettings;
   refreshWork();
@@ -407,6 +408,16 @@ function labelBegin(isBusy = false) {
 }
 for (const input of document.querySelectorAll("[name=pace],[name=accent],[name=length]")) input.onchange = drawTargets;
 function fail(text) { $("startError").textContent = text; $("startError").hidden = !text; }
+// スマホは、つないだ直後の数秒、スピーカーの相手の声をマイクから消しきれない。
+// 相手の声が自分の発言として届くと、AI が割り込まれたと思って話を止めるので、出だしの間だけマイクを止める。
+const isPhone = matchMedia("(pointer: coarse)").matches;
+const OPENING = 10000, TAIL = 300, CHIME = 800;   // 相手の最初の声から守る長さ・声のあとの響き・始まりの合図の音（ミリ秒）
+function isGuarded(c, now) {
+  if (!isPhone) return false;
+  if (c.voice.busy) { c.firstVoiceAt ??= now; c.voiceAt = now; }
+  if (c.firstVoiceAt === undefined) return c.isPartnerFirst && now - c.startedAt < CHIME;
+  return now - c.firstVoiceAt < OPENING && now - c.voiceAt < TAIL;
+}
 function backToBrief(text) { show("brief"); fail(text); }
 
 // ---- つなぐ ----
@@ -425,13 +436,14 @@ async function begin() {
     c.speaker = new AudioContext();
     c.speaker.resume();
     c.stream = await openMic();
+    c.speaker.resume();   // iPhone では、マイクを使い始めると音の出口が止まることがある
     c.listener = new AudioContext({ sampleRate: 16000 });
     c.listener.resume();
     await c.listener.audioWorklet.addModule("mic.js");
     const mic = new AudioWorkletNode(c.listener, "mic", { numberOfOutputs: 0, channelCount: 1, channelCountMode: "explicit" });
     mic.port.onmessage = ({ data }) => heard(c, data);
     c.listener.createMediaStreamSource(c.stream).connect(mic);
-    c.voice = new Voice(c.speaker, stage.voice);
+    c.voice = new Voice(c.speaker, stage.voice, isPhone ? 0.25 : undefined);
     await stage.prepare(c);
     if (setting.place !== "quiet") c.noise = await noise.render(setting.place);
     await connect(c);
@@ -476,6 +488,7 @@ function talk(c) {
   clearTimeout(c.waiting);
   c.phase = "talking";
   c.startedAt = c.quietSince = performance.now();
+  c.isPartnerFirst = c.mode === MODES.meeting || !c.scenario.partnerLeads;   // かかってきた電話だけは、自分が先に話す
   if (c.noise) c.stopNoise = noise.play(c.speaker, c.noise, c.setting.place, c.voice.line);
   c.tick = setInterval(() => tick(c), 100);
   c.stage.start(c);
@@ -484,8 +497,9 @@ function talk(c) {
 // ---- 会話中 ----
 function heard(c, { pcm, level }) {
   if (c.phase !== "talking") return;
-  if (c.muted || c.isHeld) {
-    new Uint8Array(pcm).fill(0);   // ミュート中も無音を送り、接続を保つ
+  const isOff = c.muted || c.isHeld || isGuarded(c, performance.now());
+  if (isOff) {
+    new Uint8Array(pcm).fill(0);   // マイクを止めている間も無音を送り、接続を保つ
   } else {
     // 周りの音の大きさに合わせて、話しているかどうかの境目を変える。
     c.floor = level < c.floor ? level : Math.min(0.05, c.floor * 1.002 + 1e-6);
@@ -494,7 +508,7 @@ function heard(c, { pcm, level }) {
       if (!c.voice.busy) c.flow.voice(c.quietSince);
     }
   }
-  c.stage.mine?.(c.muted ? 0 : Math.min(1, level * 6).toFixed(2));
+  c.stage.mine?.(isOff ? 0 : Math.min(1, level * 6).toFixed(2));
   c.live.sendAudio(pcm);
 }
 

@@ -4,7 +4,9 @@ const MODELS = [
   { id: "gemini-helium", usesSchema: true },
   { id: "gemini-3.8-flash", usesSchema: true },
   { id: "gemini-3.5-flash-lite", usesSchema: false },
+  { id: "gemini-3.1-flash-lite", usesSchema: false },
 ];
+const RETRIES = [1500, 4000, 8000];   // 混雑（503）で断られたとき、同じ AI にもう一度頼むまでの間（ミリ秒）
 const FIRST = 60000, NEXT = 25000;   // 最初の文字まで・次の文字まで待つ長さ（ミリ秒）
 
 /** 届いた文字から JSON を取り出す。途中で切れていたら、そろっている所までを使う。 */
@@ -45,7 +47,7 @@ async function ask(model, key, { system, text, schema, read }, signal) {
     });
     if (!response.ok) {
       const detail = await response.json().then(d => d.error.message, () => "");
-      throw Object.assign(new Error(response.status === 429 ? "無料枠の上限に達したようです" : response.status === 503 ? "混み合っています" : `エラー ${response.status} ${detail.slice(0, 160)}`), { isKnown: true });
+      throw Object.assign(new Error(response.status === 429 ? "無料枠の上限に達したようです" : response.status === 503 ? "混み合っています" : `エラー ${response.status} ${detail.slice(0, 160)}`), { isKnown: true, isBusy: response.status === 503 });
     }
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
     let rest = "";
@@ -67,7 +69,7 @@ async function ask(model, key, { system, text, schema, read }, signal) {
     take(rest);
   } catch (error) {
     // 途中まで届いていれば、下で使える所を探す。
-    if (!answer) throw new Error(`${model.id}：${error.isKnown ? error.message : stop.signal.aborted ? "時間内に返事がありませんでした" : "通信できませんでした"}`);
+    if (!answer) throw Object.assign(new Error(`${model.id}：${error.isKnown ? error.message : stop.signal.aborted ? "時間内に返事がありませんでした" : "通信できませんでした"}`), { isBusy: !!error.isBusy });
   } finally {
     clearTimeout(timer);
     signal.removeEventListener("abort", quit);
@@ -101,34 +103,52 @@ export async function request(key, question, { wait = 12000, limit = 90000 } = {
   finally { clearTimeout(timer); clearTimeout(step); stop.abort(); }
 }
 
+/** 混雑（503）で断られたら、少し待って同じ AI に頼み直す。上限（429）などは、頼み直しても無駄なので、すぐにあきらめる。 */
+async function askAgain(model, key, question, signal, onBusy) {
+  for (let tries = 0; ; tries++) {
+    try { return await ask(model, key, question, signal); }
+    catch (error) {
+      if (!error.isBusy || tries >= RETRIES.length || signal.aborted) throw error;
+      onBusy();
+      await new Promise(done => {
+        const timer = setTimeout(done, RETRIES[tries] * (0.8 + Math.random() * 0.4));   // 同時に頼んだ4つが、また重ならないようにずらす
+        signal.addEventListener("abort", () => { clearTimeout(timer); done(); }, { once: true });
+      });
+      if (signal.aborted) throw error;
+    }
+  }
+}
+
 /**
  * 急ぐときの頼み方。混雑で断られることが多いので、くわしい AI と軽い AI に最初から同時に頼む。
- * patience ミリ秒まではくわしいほうを待ち、過ぎるか断られたら、先に届いている軽いほうを使う。まだどちらも届いていないのに片方が断られたら、3つ目にも頼む。
+ * patience ミリ秒まではくわしいほうを待ち、過ぎるか断られたら、先に届いている軽いほうを使う。
+ * どれかが断られるか、backup ミリ秒たっても何も届かないときは、控えの AI にも1つずつ頼む。断られた AI には、間をあけて頼み直す。
  * 考える時間を "MINIMAL" にすると、途中で壊れた返事が来る（2026年12月に実測）ので、"LOW" のままにする。
  * 返すもの: { value, model }
  */
-export async function requestFast(key, question, { patience = 4000, limit = 25000 } = {}) {
-  const [spare, best, light] = MODELS, stop = new AbortController(), failures = [];
+export async function requestFast(key, question, { patience = 4000, backup = 8000, limit = 60000 } = {}) {
+  const [helium, best, light, lighter] = MODELS, spares = [lighter, helium], stop = new AbortController(), failures = [];
   const timers = [setTimeout(() => stop.abort(), limit)];
   try {
     return await new Promise((resolve, reject) => {
-      let held = null, isWaiting = true, asked = 0;
+      let held = null, isWaiting = true;
       const settle = () => { isWaiting = false; if (held) resolve(held); };
+      const startSpare = () => { if (!held && spares.length && !stop.signal.aborted) start(spares.shift()); };
       const start = model => {
-        asked++;
-        ask(model, key, question, stop.signal).then(value => {
+        let isRefused = false;
+        const refuse = () => { if (isRefused) return; isRefused = true; startSpare(); if (model === best) settle(); };
+        askAgain(model, key, question, stop.signal, refuse).then(value => {
           held ??= { value, model: model.id };
           if (model === best) resolve({ value, model: model.id }); else if (!isWaiting) resolve(held);
         }, error => {
           failures.push(error.message);
-          if (asked === 2 && !held) start(spare);
-          if (model === best) settle();
-          if (failures.length === MODELS.length) reject(error);
+          refuse();
+          if (failures.length === MODELS.length - spares.length) reject(error);
         });
       };
       start(best);
       start(light);
-      timers.push(setTimeout(settle, patience));
+      timers.push(setTimeout(settle, patience), setTimeout(startSpare, backup), setTimeout(startSpare, backup * 2));
     });
   } catch { throw new Error(failures.join(" / ")); }
   finally { timers.forEach(clearTimeout); stop.abort(); }
