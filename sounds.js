@@ -1,8 +1,10 @@
-// 復習のボタンの効果音。音のファイルは使わず、その場で作る。ボタンを押したときに呼ぶ。
+// ボタンの効果音。音のファイルは使わず、その場で作る。ボタンを押したときに呼ぶ。
 let context = null;
+let playedAt = -Infinity;
 
 /** notes: [高さ（Hz）, 始まるまでの秒数, 長さの秒数] */
 function play(notes, loudness, type) {
+  playedAt = performance.now();
   try {
     context ??= new AudioContext();
     context.resume();
@@ -21,3 +23,16 @@ function play(notes, loudness, type) {
 export const playDone = () => play([[784, 0, 0.25], [988, 0.09, 0.25], [1319, 0.18, 0.55]], 0.2, "triangle");
 /** まだ：低く短い、やわらかい音。 */
 export const playNotYet = () => play([[330, 0, 0.18]], 0.16, "sine");
+/** ほかのボタン：ごく短く、小さい音。 */
+const playClick = () => play([[620, 0, 0.07]], 0.06, "sine");
+/**
+ * 自分の音がないボタンに、クリック音を付ける。押したときの処理のあとに呼ばれるので、もう音が鳴っていれば鳴らさない。
+ * 通話と会議の間は、マイクが拾って自分の声と間違えるので鳴らさない。声を聞き取るボタンと、お手本を聞くボタンも同じ。
+ */
+export function clickSounds() {
+  document.addEventListener("click", ({ target }) => {
+    const pressed = target.closest?.("button, summary, a[href], input[type=radio], input[type=checkbox]");
+    if (!pressed || pressed.closest("#call, #room") || pressed.matches(".speak, .waiting, .playing") || performance.now() - playedAt < 60) return;
+    playClick();
+  });
+}

@@ -1,6 +1,6 @@
 // 練習の記録と、そこから決まる経験値・レベル・復習・サマリー。記録はこのブラウザの中にだけ残る。
 //
-// 記録1件: { id, kind: "call" か "meeting", scenario, at, seconds, said: [自分の発言], score, parts: { goal, opening, closing, grammar, phrasing, fluency }, remarks: [{ type, kind, said, better, why, part }] }
+// 記録1件: { id, kind: "call" か "meeting", scenario, at, seconds, said: [自分の発言], score, parts: { goal, grammar, fluency, polite, word, accuracy }, remarks: [{ type, kind, said, better, why, part }] }
 import { load, store } from "./store.js";
 
 export const CLEAR = 70;      // この達成度でクリア
@@ -108,13 +108,17 @@ export const KINDS = {
   word: { title: "単語の選び方", tip: "日本語をそのまま置き換えると、意味がずれます。言い方の例の単語を、組み合わせごと覚えましょう。" },
   polite: { title: "丁寧さ", tip: "命令や問い詰めに聞こえやすい言い方があります。Could you ... や May I ... で始める癖をつけましょう。" },
   unclear: { title: "伝わりにくさ", tip: "単語だけの返事や、主語のない文が原因になりやすいです。「誰が・何を・いつ」を入れて言い切りましょう。" },
-  content: { title: "話の内容", tip: "相手の質問とずれた答えや、事実と違う内容です。答える前に、So, you mean ... と確かめましょう。" },
+  content: { title: "内容の正確さ", tip: "相手の質問とずれた答えや、事実と違う内容です。答える前に、So, you mean ... と確かめましょう。" },
 };
-// 前の版の記録は、文法と言い方が language にまとまっていて、流暢さがない。
-const partOf = (record, key) => record.parts[key] ?? (key === "fluency" ? undefined : record.parts.language);
+/** 前の版の記録を、今の6つの軸で読む。前は、文法と単語が1つ、丁寧さと正確さが「言い方」1つで、出だしと終わり方が内容と別だった。もっと前は language 1つだけで、流暢さがない。 */
+const OLD = { word: ["grammar", "language"], grammar: ["language"], polite: ["phrasing", "language"], accuracy: ["phrasing", "language"] };
+function partOf({ parts }, key) {
+  if (key === "goal" && Number.isFinite(parts.opening)) return (parts.goal * 44 + parts.opening * 6 + (parts.closing ?? 0) * 5) / 55;
+  return [key, ...(OLD[key] ?? [])].map(k => parts[k]).find(Number.isFinite);
+}
 /** 間違いの細かい種類。順位に使う。 */
 export const POINTS = ["冠詞", "時制", "前置詞", "単数・複数", "主語と動詞", "語順", "単語の抜け", "単語の選び方", "頼み方", "断り方", "あいさつ", "短すぎる返事", "あいまいな返事", "聞き返し方", "質問とのずれ", "事実の間違い", "その他"];
-export const PARTS = { goal: "内容", opening: "出だし", grammar: "文法", fluency: "流暢さ", phrasing: "言い方", closing: "終わり方" };
+export const PARTS = { goal: "内容", grammar: "文法", fluency: "流暢さ", polite: "丁寧さ", word: "単語", accuracy: "正確さ" };
 
 /** 最近の練習から、指摘の多い種類と、点の取れていないところを出す。 */
 export function analysis() {

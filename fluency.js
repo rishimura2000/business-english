@@ -20,10 +20,10 @@ export class Flow {
   silent(seconds) { this.delays.push(seconds); this.#partnerEnd = null; }
 }
 
-const step = (value, limits) => 5 - limits.filter(limit => value < limit).length;
+const step = (value, limits) => 4 - limits.filter(limit => value < limit).length;
 const middle = list => list.toSorted((a, b) => a - b)[Math.floor(list.length / 2)];
 
-/** 1つ5点までの3項目を合わせて、15点満点にする。測れなかった項目は、ほかの平均で埋める。 */
+/** 1つ4点までの3項目を合わせて、12点満点にする。測れなかった項目は、ほかの平均で埋める。 */
 export function measure(flow, turns) {
   const said = turns.map(t => t.user).filter(Boolean), text = said.join(" ");
   const words = text.split(/\s+/).filter(Boolean).length, fillers = (text.match(FILLERS) ?? []).length;
@@ -32,18 +32,18 @@ export function measure(flow, turns) {
   const length = said.length ? words / said.length : 0;
 
   // 採点の内訳に出すので、項目ごとの点と、満点の目安も残す。
-  const checks = [{ got: step(length, [3, 5, 7, 10]), text: `1回の発言は平均${Math.round(length)}語。10語以上で満点です。` }];
-  if (speed !== null) checks.push({ got: step(speed, [45, 65, 85, 110]), text: `話す速さは1分に${speed}語。110語以上で満点です。` });
-  if (delay !== null) checks.push({ got: step(-delay, [-4.5, -3, -2, -1.2]), text: `返事までの間は${delay.toFixed(1)}秒。1.2秒以内で満点です。` });
+  const checks = [{ got: step(length, [4, 7, 10]), text: `1回の発言は平均${Math.round(length)}語。10語以上で満点です。` }];
+  if (speed !== null) checks.push({ got: step(speed, [55, 80, 110]), text: `話す速さは1分に${speed}語。110語以上で満点です。` });
+  if (delay !== null) checks.push({ got: step(-delay, [-4, -2.4, -1.2]), text: `返事までの間は${delay.toFixed(1)}秒。1.2秒以内で満点です。` });
   const parts = checks.map(c => c.got), hesitation = Math.min(3, Math.floor(fillers / 3));
   const points = parts.reduce((a, b) => a + b, 0) / parts.length * 3 - hesitation;
 
   const facts = [speed !== null && `話す速さ ${speed}語/分`, delay !== null && `返事までの間 ${delay.toFixed(1)}秒`,
     `1回の発言 ${Math.round(length)}語`, fillers && `言いよどみ ${fillers}回`].filter(Boolean).join("、");
   const weakest = Math.min(...parts);
-  const tip = weakest >= 4 ? "間を空けすぎずに、まとまった長さで話せています。"
+  const tip = weakest >= 3 ? "間を空けすぎずに、まとまった長さで話せています。"
     : parts[0] === weakest ? "ひと言で終わらせず、理由か次の質問を1つ足しましょう。"
-    : delay !== null && step(-delay, [-4.5, -3, -2, -1.2]) === weakest ? "すぐ答えられないときは、Let me see. や Let me check. で間をつなぎましょう。"
+    : delay !== null && step(-delay, [-4, -2.4, -1.2]) === weakest ? "すぐ答えられないときは、Let me see. や Let me check. で間をつなぎましょう。"
     : "単語ごとに止まらず、短いまとまりで続けて言う練習をしましょう。";
   const stats = [["speed", "話す速さ", speed, "語/分"], ["pause", "返事までの間", delay?.toFixed(1), "秒"], ["length", "1回の発言", Math.round(length), "語"]]
     .filter(([, , value]) => value !== null && value !== undefined).map(([icon, title, value, unit]) => ({ icon, title, value, unit }));

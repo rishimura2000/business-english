@@ -76,7 +76,7 @@ Return only JSON: {"calls":[{"steps":[""],"facts":"","flow":[""],"twists":[""],"
       notes: [...c.notes, `あなたの会社は ${company}`],
       items: [...c.items.slice(0, 3).map((item, i) => {
         const signs = item.signs.slice(0, 2).map(saysAny);
-        return { key: `aim${i + 1}`, label: item.label, max: [18, 15, 11][i], rule: item.rule, fix: item.fix, say: [marked(item.phrase), item.phraseJapanese], test: t => signs.filter(s => s.test(t.all)).length };
+        return { key: `aim${i + 1}`, label: item.label, max: [13, 11, 8][i], rule: item.rule, fix: item.fix, say: [marked(item.phrase), item.phraseJapanese], test: t => signs.filter(s => s.test(t.all)).length };
       }), calls.opening, { ...next, say: [marked(c.closingPhrase), c.closingJapanese] }],
       make: (topic, work) => ({ caller: { ...person(), company: "" }, answers: c.answers.map(a => [a.label, a.value]),
         role: `Your role, described in Japanese: ${c.partner}. The other person's role: ${c.me}. If you need a company name, invent a fictional one.`,
@@ -135,7 +135,7 @@ Return only JSON: {"calls":[{"steps":[""],"facts":"","flow":[""],"twists":[""],"
     notes: [...c.notes, `あなたの会社は ${company}`],
     items: [...c.items.slice(0, 3).map((item, i) => {
       const signs = item.signs.slice(0, 2).map(saysAny);
-      return { key: `aim${i + 1}`, label: item.label, max: [18, 15, 11][i], rule: item.rule, fix: item.fix, say: [marked(item.phrase), item.phraseJapanese], test: t => signs.filter(s => s.test(t.all)).length };
+      return { key: `aim${i + 1}`, label: item.label, max: [13, 11, 8][i], rule: item.rule, fix: item.fix, say: [marked(item.phrase), item.phraseJapanese], test: t => signs.filter(s => s.test(t.all)).length };
     }), meetings.opening, { ...meetings.closing, say: [marked(c.closingPhrase), c.closingJapanese] }],
     make: (topic, work) => ({ caller: { ...person(), company: "" }, answers: c.answers.map(a => [a.label, a.value]),
       role: `Your role, described in Japanese: ${c.partner}. The other person's role: ${c.me}. If you need a company name, invent a fictional one.`,

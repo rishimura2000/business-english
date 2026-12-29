@@ -316,6 +316,7 @@ input[type=password],input[type=text],textarea{display:block;width:100%;font:inh
 .reasons .minus{color:var(--bad)}.reasons .full{color:var(--accent)}
 .meter .reasons p{display:block;margin:0;color:var(--soft)}
 .meter .reasons .quote{color:var(--ink)}
+.meter .reasons .reason-title{color:var(--ink);font-weight:600}
 .item{border-top:1px solid var(--line);padding:18px 0}
 .item p{margin-bottom:6px}
 .item details p{color:var(--soft);font-size:15px}

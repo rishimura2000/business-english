@@ -60,7 +60,7 @@ export function afterCall(id) {
   const before = records.slice(0, at), same = before.filter(r => r.scenario === mine.scenario), previous = before.findLast(r => r.kind === mine.kind);
   const top = same.reduce((n, r) => Math.max(n, r.score), -1);
   if (same.length && mine.score > top) return `自己ベストを ${mine.score - top}点 更新しました。`;
-  if (previous) {
+  if (previous && "accuracy" in previous.parts) {   // 前の版の採点は、軸が違うので比べない
     const [key, up] = Object.keys(growth.PARTS).map(k => [k, mine.parts[k] - previous.parts[k]]).filter(([, n]) => Number.isFinite(n)).sort((a, b) => b[1] - a[1])[0] ?? [];
     if (up >= 10) return `「${growth.PARTS[key]}」が、前の${growth.NAMES[mine.kind]}より ${up}点 上がりました。`;
   }

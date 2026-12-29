@@ -17,7 +17,7 @@ import * as noise from "./noise.js";
 import { Flow } from "./fluency.js";
 import { canListen, listen, stopListening } from "./speech.js";
 import { say, stopSaying, prepare } from "./reader.js";
-import { playDone, playNotYet } from "./sounds.js";
+import { playDone, playNotYet, clickSounds } from "./sounds.js";
 
 const $ = id => document.getElementById(id);
 let chosen = null; // 始める前の画面で選んでいる練習
@@ -272,7 +272,7 @@ function streakBox() {
   days.forEach((d, i) => { const dot = el("i", "月火水木金土日"[i], `${d.isActive ? "on" : ""}${d.isToday ? " today" : ""}`); week.append(dot); });
   const aim = el("div", "", "week-goal");
   aim.append(el("p", activeDays >= goal ? `今週の目標達成　${activeDays} / ${goal}日` : `今週の目標　${activeDays} / ${goal}日`), bar(Math.min(100, activeDays / goal * 100)));
-  box.append(head, week, aim, el("p", "土日も、連続に数えます", "note"), ...(isSet ? [] : [button("目標とリマインドを決める", "link", openGoals)]));
+  box.append(head, week, aim, ...(isSet ? [] : [button("目標とリマインドを決める", "link", openGoals)]));
   return box;
 }
 function card(scenario, number) {
@@ -622,8 +622,7 @@ $("again").onclick = () => { fail(""); show("brief"); };
 
 /** 観点ごとの達成度（%）。 */
 function partsOf({ rows }) {
-  const percent = list => Math.round(list.reduce((n, r) => n + r.got, 0) / list.reduce((n, r) => n + r.max, 0) * 100);
-  return Object.fromEntries(Object.keys(growth.PARTS).map(key => [key, percent(key === "goal" ? rows.slice(0, 3) : rows.filter(r => r.key === key))]));
+  return Object.fromEntries(rows.map(r => [r.key, Math.round(r.got / r.max * 100)]));
 }
 function save(c, result) {
   growth.save({ id: c.id, kind: c.mode.kind, scenario: c.scenario.id, at: c.endedAt, seconds: Math.round(c.seconds), said: c.turns.map(t => t.user).filter(Boolean), score: result.total, parts: partsOf(result), remarks: [...result.mistakes, ...result.improvements] });
@@ -686,9 +685,10 @@ function tipItem({ tip, phrase, japanese }, i) {
   return d;
 }
 /** 点数の理由。何点引かれたかと、そのときの自分の英語。 */
-function reasonItem({ minus, score, isFull, quote, better, text }) {
+function reasonItem({ title, minus, score, isFull, quote, better, text }) {
   const li = el("li"), body = el("div");
   li.append(el("b", score ?? (minus ? `−${minus}` : "◎"), minus || (score && !isFull) ? "minus" : "full"), body);
+  if (title) body.append(el("p", title, "reason-title"));
   if (quote) { const q = el("p", "", "quote"); q.append("「", better ? markSaid({ type: "mistake", said: quote, better }) : quote, "」"); body.append(q); }
   body.append(el("p", text));
   return li;
@@ -702,6 +702,8 @@ function targetResult(c) {
   box.className = "targets";
   return box;
 }
+
+clickSounds();
 
 // ---- 復習（フラッシュカード） ----
 let deck = [];        // 今回のカード。「まだ」を選んだものは最後に回す
@@ -988,7 +990,7 @@ function drawLanguage() {
 }
 $("shapes").onclick = () => { advising.isTouched = true; };
 
-/** 別の言い方と、まだ使えていない表現。3つずつ、1つ1行にして、開くと声に出して練習できる。最初の1つだけ開いておく。 */
+/** 言いかえと、まだ使えていない表現。3つずつ、1つ1行にして、開くと声に出して練習できる。最初の1つだけ開いておく。 */
 function drawShapes({ structures }) {
   const next = structures.filter(g => g.count < 3).slice(0, 3), swaps = habits.swaps(), parts = [];
   const row = (name, side, english, notes, others = []) => {
@@ -1005,9 +1007,9 @@ function drawShapes({ structures }) {
     d.append(head, body);
     return d;
   };
-  if (swaps.length) parts.push(el("h3", "別の言い方"), ...swaps.map(u => row([el("s", u.habit), el("b", u.phrase)], u.count ? `${u.count}回使用` : "", u.better, [u.japanese, u.why], u.others)));
+  if (swaps.length) parts.push(el("h3", "言いかえてみよう"), ...swaps.map(u => row([el("s", u.habit), el("b", u.phrase)], u.count ? `${u.count}回使用` : "", u.better, [u.japanese, u.why], u.others)));
   if (next.length) parts.push(el("h3", "次に使いたい表現"), ...next.map(g => row([el("b", g.name)], g.count ? `${g.count}回` : "未使用", g.english, [g.japanese, g.when])));
-  $("shapesNow").textContent = `別の言い方${swaps.length}・使いたい表現${next.length}`;
+  $("shapesNow").textContent = `言いかえ${swaps.length}・使いたい表現${next.length}`;
   $("shapes").replaceChildren(...parts);
   const first = $("shapes").querySelector("details");
   if (first) first.open = true;

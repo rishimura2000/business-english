@@ -1,11 +1,14 @@
 // 会話の記録を文章の AI に渡し、項目ごとの判定をもらう。点数はこの中の決まりで計算する。
 // 早く出すため、短い4つ（内容の点・コツ・文法・言い方）に分けて、同時に頼む。
-import { KINDS, POINTS } from "./growth.js";
+import { KINDS, PARTS, POINTS } from "./growth.js";
 import { requestFast } from "./gemini.js";
 import { measure } from "./fluency.js";
 
-const EACH = 15;   // 文法・言い方・流暢さの、それぞれの満点
-const GRAMMAR = ["grammar", "word"];
+// 内容（場面ごとの5つの項目の合計）が40点、ほかの5つの軸が12点ずつで、100点満点。
+const EACH = 12;
+/** 軸ごとの、点を引く指摘の種類。流暢さは音から測る。 */
+const AXES = { grammar: ["grammar"], polite: ["polite"], word: ["word"], accuracy: ["content", "unclear"] };
+const GRAMMAR = ["grammar", "word"];   // 文法の採点役が見る種類。ほかは、言い方の採点役が見る
 
 const remark = extra => ({ type: "array", items: { type: "object",
   properties: { said: { type: "string" }, better: { type: "string" }, why: { type: "string" }, ...extra },
@@ -69,9 +72,9 @@ grammarNote: one plain Japanese sentence on the learner's main grammar habit in 
 Return only JSON in this shape: {"grammarNote":"","mistakes":[{"said":"","better":"","why":"","kind":"grammar","point":"冠詞","severity":"major"}]}`,
 wording: (scenario, w = WORDS[scenario.kind]) => `${intro(scenario)}
 
-Judge only how the learner put things. Another examiner corrects grammar and word choice, so leave those out.
-"kind" is polite (too direct or too casual), unclear (hard to understand or too short) or content (wrong fact, or did not fit the conversation).
-mistakes: up to 3 rude wordings, false statements, or replies that did not fit what the other person said.
+Judge only politeness and accuracy. Another examiner corrects grammar and word choice, so leave those out.
+"kind" is polite (too direct or too casual), content (a fact, number, name or date that does not match CORRECT FACTS, the notes or what the other person said, or a reply that did not answer the question) or unclear (vague, or too short to be understood correctly).
+mistakes: up to 4 rude wordings, wrong facts, or replies that did not fit what the other person said. Check every number, name, date and promise the learner said.
 improvements: up to 3 pieces of correct English that a professional would say more politely, clearly or naturally ${w.where}.
 ${remarkRules(w)}
 fluencyNote: one plain Japanese sentence of advice on fluency, based on MEASURED FLUENCY (speed, pause before replying, length, hesitation) and on how smoothly the replies connect. Do not repeat the numbers.
@@ -103,31 +106,35 @@ export function score(raw, turns, call) {
   const tidy = (list, type) => (list ?? []).filter(quoted).map(({ said, better, why, kind, point, severity, part }) => ({ type, said, better, why: why ?? "", kind: KINDS[kind] ? kind : "word", point: POINTS.includes(point) && point !== "その他" ? point : undefined, severity, part }));
   const mistakes = tidy(raw.mistakes, "mistake"), improvements = tidy(raw.improvements, "improvement");
   const words = wordCount(turns);
-  const rows = call.scenario.items.map(({ key, label, max, fix }) => {
+  const items = call.scenario.items.map(({ key, label, max, fix }) => {
     const got = Math.round(max * Math.min(2, Math.max(0, raw[key])) / 2), found = (Array.isArray(raw.evidence) ? raw.evidence : []).find(e => e?.key === key && e.reason);
     // 記録にない引用は出さない。AI の説明がないときは、直し方を出す。
     const quote = found?.quote && plain(found.quote) && spoken.includes(" " + plain(found.quote) + " ") ? found.quote : "";
-    const reasons = found ? [{ minus: max - got, quote, text: found.reason }] : got < max ? [{ minus: max - got, text: `${got ? "一部だけできていました。" : "できていませんでした。"}${fix}` }] : [];
-    return { key, label, max, got, reasons };
+    const reasons = found ? [{ title: label, minus: max - got, quote, text: found.reason }] : got < max ? [{ title: label, minus: max - got, text: `${got ? "一部だけできていました。" : "できていませんでした。"}${fix}` }] : [{ title: label, minus: 0, text: "できていました。" }];
+    return { max, got, reasons };
   });
   // 少ししか話していないときは、間違いがなくても英語の点は満点にしない。
   const share = Math.min(1, words / 40), top = Math.round(EACH * share);
   const short = top < EACH ? [{ minus: EACH - top, text: `話した量が${words}語と少ないので、上限は${top}点です。40語以上話すと、満点まで取れます。` }] : [];
-  const minusOf = m => m.type === "improvement" ? 1 : m.severity === "major" ? 5 : 2;
-  const mine = isGrammar => [...mistakes, ...improvements].filter(m => GRAMMAR.includes(m.kind) === isGrammar);
-  const why = isGrammar => [...short, ...mine(isGrammar).map(m => ({ minus: minusOf(m), quote: m.said, better: m.better, text: m.why }))];
-  const lost = isGrammar => mine(isGrammar).reduce((sum, m) => sum + minusOf(m), 0);
-  const points = isGrammar => Math.max(0, top - lost(isGrammar)), flow = measure(call.flow, turns);
-  rows.push({ key: "grammar", label: "文法と単語", max: EACH, got: points(true), reasons: why(true), note: raw.grammarNote },
-    { key: "phrasing", label: "言い方（丁寧さ・伝わりやすさ）", max: EACH, got: points(false), reasons: why(false) },
-    { key: "fluency", label: "流暢さ", max: EACH, got: Math.round(flow.points * share), note: raw.fluencyNote || flow.tip,
-      reasons: [...short, ...flow.checks.map(c => ({ score: `${c.got} / 5`, isFull: c.got === 5, text: c.text })), ...(flow.hesitation ? [flow.hesitation] : [])] });
+  const minusOf = m => m.type === "improvement" ? 1 : m.severity === "major" ? 4 : 2;
+  const sum = (list, key) => list.reduce((n, r) => n + r[key], 0), flow = measure(call.flow, turns);
+  const axis = (key, label, note) => {
+    const mine = [...mistakes, ...improvements].filter(m => AXES[key].includes(m.kind));
+    return { key, label, max: EACH, got: Math.max(0, top - mine.reduce((n, m) => n + minusOf(m), 0)), note, reasons: [...short, ...mine.map(m => ({ minus: minusOf(m), quote: m.said, better: m.better, text: m.why }))] };
+  };
+  const rows = [
+    { key: "goal", label: PARTS.goal, max: sum(items, "max"), got: sum(items, "got"), reasons: items.flatMap(i => i.reasons) },
+    axis("grammar", PARTS.grammar, raw.grammarNote),
+    { key: "fluency", label: PARTS.fluency, max: EACH, got: Math.round(flow.points * share), note: raw.fluencyNote || flow.tip,
+      reasons: [...short, ...flow.checks.map(c => ({ score: `${c.got} / 4`, isFull: c.got === 4, text: c.text })), ...(flow.hesitation ? [flow.hesitation] : [])] },
+    axis("polite", PARTS.polite), axis("word", PARTS.word), axis("accuracy", PARTS.accuracy),
+  ];
   const total = words ? rows.reduce((sum, r) => sum + r.got, 0) : 0;
   return { total, rows, stats: flow.stats, mistakes, improvements, ...review(raw, call.scenario.items) };
 }
 
 /** 採点の4つの部分と、判定中の画面に出す名前。 */
-export const JUDGES = { content: "目的を果たせたか", grammar: "文法と単語", wording: "言い方と流暢さ", coach: "次に良くするコツ" };
+export const JUDGES = { content: "内容", grammar: "文法と単語", wording: "丁寧さと正確さ", coach: "次に良くするコツ" };
 /** その部分の返事として使えるか。 */
 const isWhole = {
   content: (raw, items) => items.every(i => Number.isFinite(raw[i.key])),
