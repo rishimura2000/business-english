@@ -142,23 +142,17 @@
 
 <main id="trends" class="page review summary-page" hidden>
   <h1>サマリー</h1>
-  <section class="effort" aria-labelledby="effortTitle">
+  <section aria-labelledby="effortTitle">
     <h2 id="effortTitle"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>取り組み</h2>
     <div id="effort"></div>
   </section>
   <section class="advice" aria-labelledby="adviceTitle">
-    <h2 id="adviceTitle"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>あなたの英語力<span id="adviceNow" class="now" role="status"></span></h2>
+    <h2 id="adviceTitle"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>あなたの今の英語力<span id="adviceNow" class="now" role="status"></span></h2>
     <div id="advice"></div>
   </section>
-  <div class="columns">
-    <section aria-labelledby="habitsTitle">
-      <h2 id="habitsTitle"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>よくある間違い<span id="habitsNow" class="now"></span></h2>
-      <div id="habits"></div>
-    </section>
-    <section aria-labelledby="shapesTitle">
-      <h2 id="shapesTitle"><svg class="icon" aria-hidden="true"><use href="#i-length"/></svg>伸ばしたい表現<span id="shapesNow" class="now"></span></h2>
-      <div id="shapes"></div>
-    </section>
+  <div class="folds">
+    <details class="fold" open><summary><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>よくある間違い<span id="habitsNow" class="now"></span></summary><div id="habits"></div></details>
+    <details class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-length"/></svg>伸ばしたい表現<span id="shapesNow" class="now"></span></summary><div id="shapes"></div></details>
   </div>
   <div class="ending"><button class="secondary to-home">ホームに戻る</button></div>
 </main>
