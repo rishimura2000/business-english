@@ -149,7 +149,7 @@ input[type=password],input[type=text],textarea{display:block;width:100%;font:inh
 .notes li{background:var(--fill);border-radius:10px;padding:8px 14px;font-size:15px}
 .caution{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:14px;color:var(--could)}
 .caution .icon{width:20px;height:20px}
-#settingsForm details{margin-top:8px}#settingsForm summary{font-weight:400;font-size:13px;color:var(--soft)}
+#settingsForm .folds{margin-top:40px}#settingsForm details:not(.fold){margin-top:8px}#settingsForm details:not(.fold)>summary{font-weight:400;font-size:13px;color:var(--soft)}
 .targets ol{list-style:none;margin:0;padding:0}
 .targets li{padding:12px 0 12px 18px;border-left:3px solid var(--accent)}
 .targets li+li{margin-top:4px}

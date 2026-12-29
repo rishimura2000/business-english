@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vkKBJCDllpPSNlil7DfH457gmAGtRfwP6N+8qdGAPRA='; img-src 'self' data:; style-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xW2A2YHURxQ4XR1lwv6RDYd6aegEvuLmQkms59jyD2Q='; img-src 'self' data:; style-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com">
 <meta name="referrer" content="no-referrer">
 <title>Business English App</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="logo-180.png">
-<link rel="stylesheet" href="style.css?v=b799f75422">
+<link rel="stylesheet" href="style.css?v=9fcdfdb35f">
 </head>
 <body>
 <svg hidden>
@@ -252,11 +252,6 @@
   <h1>設定</h1>
   <p id="settingsLead" class="soft"></p>
   <form id="settingsForm">
-    <section>
-      <h2 id="looksTitle">アイコン</h2>
-      <div id="looks" class="looks" role="radiogroup" aria-labelledby="looksTitle"></div>
-      <p class="note">選ぶとすぐに変わります。服装は、レベルに合わせて変わっていきます。</p>
-    </section>
     <section id="goalSettings">
       <h2>目標</h2>
       <label for="dream">なりたい姿</label>
@@ -287,8 +282,12 @@
       <p class="caution"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>実在の会社名、人の名前、機密は書かないでください。</p>
       <details><summary>理由</summary><p class="note">書いた内容と話した内容は Google へ送ります。無料枠では、製品の改善に使われます。</p></details>
     </section>
-    <section id="remindSettings">
-      <h2>リマインド</h2>
+    <div class="folds">
+    <details class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg><span id="looksTitle">アイコン</span><span class="now"></span></summary><div>
+      <div id="looks" class="looks" role="radiogroup" aria-labelledby="looksTitle"></div>
+      <p class="note">選ぶとすぐに変わります。服装は、レベルに合わせて変わっていきます。</p>
+    </div></details>
+    <details id="remindSettings" class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>リマインド<span class="now"></span></summary><div>
       <label for="time">時刻</label>
       <input id="time" type="time" required>
       <label class="check"><input id="weekdays" type="checkbox"> 平日だけ知らせる</label>
@@ -296,9 +295,8 @@
       <p class="note">ブラウザを閉じていても届きます。ファイルを開いて、カレンダーに追加してください。</p>
       <label class="check"><input id="notify" type="checkbox"> この画面を開いている間も、通知で知らせる</label>
       <p id="notifyState" class="note" role="status"></p>
-    </section>
-    <section id="backupSettings">
-      <h2>記録の書き出し・読み込み</h2>
+    </div></details>
+    <details id="backupSettings" class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>記録の書き出し・読み込み<span class="now"></span></summary><div>
       <p class="note">練習の記録、レベル、目標、仕事の内容を、1つのファイルにします。別のブラウザや新しい住所へ移すときに使います。</p>
       <div class="pair">
         <button id="backupSave" type="button" class="secondary">書き出す</button>
@@ -307,19 +305,19 @@
       <input id="backupFile" type="file" accept=".json,application/json" aria-label="読み込むファイル" hidden>
       <div id="backupState" role="status"></div>
       <p class="note">APIキーは入りません。話した内容が入るので、人には渡さないでください。</p>
-    </section>
-    <section>
-      <h2>Gemini の APIキー</h2>
+    </div></details>
+    <details id="keySettings" class="fold"><summary><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Gemini の APIキー<span class="now"></span></summary><div>
       <p class="note"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio でキーを作る</a></p>
       <label for="key" class="unseen">APIキー</label>
       <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="ここに貼り付ける">
       <label class="check"><input id="remember" type="checkbox"> このブラウザに保存する</label>
-    </section>
+    </div></details>
+    </div>
     <button class="primary">保存する</button>
   </form>
 </main>
 
-<script type="importmap">{"imports":{"./app.js":"./app.js?v=2fdffdee0b","./backup.js":"./backup.js?v=b5c9519f7f","./calls.js":"./calls.js?v=96cc6a9239","./cast.js":"./cast.js?v=2ebc55fc88","./character.js":"./character.js?v=81921c72d5","./drills.js":"./drills.js?v=5640c04c3f","./fluency.js":"./fluency.js?v=1e17c2355c","./gemini.js":"./gemini.js?v=a6fc32a8cb","./grade.js":"./grade.js?v=b8cd03824f","./growth.js":"./growth.js?v=d09d587634","./habits.js":"./habits.js?v=259235b92b","./live.js":"./live.js?v=2148d83acd","./marks.js":"./marks.js?v=b584fb29f5","./meetings.js":"./meetings.js?v=006c9e24be","./mic.js":"./mic.js?v=3dad6d10e8","./modes.js":"./modes.js?v=aaffa035e0","./motivation.js":"./motivation.js?v=dd3611b9b4","./noise.js":"./noise.js?v=b55df2ddc7","./partner.js":"./partner.js?v=fc1c01614d","./plans.js":"./plans.js?v=68bc3a9908","./quick.js":"./quick.js?v=1fe9f880b0","./reader.js":"./reader.js?v=750494c469","./rephrases.js":"./rephrases.js?v=3ab17c4cdd","./rules.js":"./rules.js?v=61f4e4663c","./sounds.js":"./sounds.js?v=0f85526ac2","./speech.js":"./speech.js?v=80ea240deb","./stages.js":"./stages.js?v=c741b43f5e","./store.js":"./store.js?v=4fdcd8d5a1","./visuals.js":"./visuals.js?v=f3f6b86434","./work.js":"./work.js?v=872ab9e83a"}}</script>
-<script type="module" src="app.js?v=2fdffdee0b"></script>
+<script type="importmap">{"imports":{"./app.js":"./app.js?v=9f3197cfe2","./backup.js":"./backup.js?v=b5c9519f7f","./calls.js":"./calls.js?v=96cc6a9239","./cast.js":"./cast.js?v=2ebc55fc88","./character.js":"./character.js?v=81921c72d5","./drills.js":"./drills.js?v=5640c04c3f","./fluency.js":"./fluency.js?v=1e17c2355c","./gemini.js":"./gemini.js?v=a6fc32a8cb","./grade.js":"./grade.js?v=b8cd03824f","./growth.js":"./growth.js?v=d09d587634","./habits.js":"./habits.js?v=259235b92b","./live.js":"./live.js?v=2148d83acd","./marks.js":"./marks.js?v=b584fb29f5","./meetings.js":"./meetings.js?v=006c9e24be","./mic.js":"./mic.js?v=3dad6d10e8","./modes.js":"./modes.js?v=aaffa035e0","./motivation.js":"./motivation.js?v=dd3611b9b4","./noise.js":"./noise.js?v=b55df2ddc7","./partner.js":"./partner.js?v=fc1c01614d","./plans.js":"./plans.js?v=68bc3a9908","./quick.js":"./quick.js?v=1fe9f880b0","./reader.js":"./reader.js?v=750494c469","./rephrases.js":"./rephrases.js?v=3ab17c4cdd","./rules.js":"./rules.js?v=61f4e4663c","./sounds.js":"./sounds.js?v=0f85526ac2","./speech.js":"./speech.js?v=80ea240deb","./stages.js":"./stages.js?v=c741b43f5e","./store.js":"./store.js?v=4fdcd8d5a1","./visuals.js":"./visuals.js?v=f3f6b86434","./work.js":"./work.js?v=872ab9e83a"}}</script>
+<script type="module" src="app.js?v=9f3197cfe2"></script>
 </body>
 </html>
