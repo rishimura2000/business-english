@@ -1115,3 +1115,11 @@ async function refreshAdvice() {
 
 goHome();
 refreshWork();
+
+// 起動の画面は、見え始めてから SPLASH の間は出す。すぐ消すと、ちらついて見えるため
+const SPLASH = 1200, FADE = 300;   // ミリ秒
+const shownAt = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now();
+setTimeout(() => {
+  $("splash").classList.add("done");
+  setTimeout(() => $("splash").remove(), FADE);
+}, Math.max(0, shownAt + SPLASH - performance.now()));
